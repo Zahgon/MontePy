@@ -57,20 +57,7 @@ class UniverseInput(CellModifierInput):
                     )
 
     def _generate_default_cell_tree(self):
-        list_node = syntax_node.ListNode("number sequence")
-        list_node.append(self._generate_default_node(int, Jump()))
-        classifier = syntax_node.ClassifierNode()
-        classifier.prefix = self._generate_default_node(
-            str, self._class_prefix().upper(), None
-        )
-        self._tree = syntax_node.SyntaxNode(
-            "universe",
-            {
-                "classifier": classifier,
-                "param_seperator": self._generate_default_node(str, "=", None),
-                "data": list_node,
-            },
-        )
+        pass
 
     @staticmethod
     def _class_prefix():
@@ -78,11 +65,11 @@ class UniverseInput(CellModifierInput):
 
     @staticmethod
     def _has_number():
-        return False
+        pass
 
     @staticmethod
     def _has_classifier():
-        return 0
+        pass
 
     @make_prop_val_node("_old_number")
     def old_number(self):
@@ -90,23 +77,15 @@ class UniverseInput(CellModifierInput):
 
     @property
     def old_numbers(self):
-        ret = []
-        for value in self._old_numbers:
-            if isinstance(value, syntax_node.ValueNode):
-                ret.append(value.value)
-            else:
-                ret.append(value)
-        return ret
+        pass
 
     @property
     def has_information(self):
-        if self.in_cell_block:
-            return self.universe is not None and self.universe.number != 0
+        pass
 
     @make_prop_pointer("_universe", Universe)
     def universe(self):
-        if self.in_cell_block:
-            return self._universe
+        pass
 
     @property
     def not_truncated(self):
@@ -130,32 +109,18 @@ class UniverseInput(CellModifierInput):
             True if this cell has been marked as not being truncated by
             the parent filled cell.
         """
-        return self._not_truncated
+        pass
 
     @not_truncated.setter
     def not_truncated(self, value):
-        if not isinstance(value, bool):
-            raise TypeError("truncated_by_parent must be a bool")
-        self._not_truncated = value
+        pass
 
     @property
     def _tree_value(self):
-        val = self._old_number
-        val.value = 0
-        if self.universe is not None:
-            val.value = self.universe.number
-        val.is_negative = self.not_truncated
-        return val
+        pass
 
     def _collect_new_values(self):
-        ret = []
-        for cell in self._problem.cells:
-            # force value update here with _tree_value
-            if cell._universe._tree_value.value == 0:
-                # access ValueNode directly to avoid override with _tree_value
-                cell._universe._old_number._value = None
-            ret.append(cell._universe._old_number)
-        return ret
+        pass
 
     def merge(self, other):
         raise MalformedInputError(
@@ -207,7 +172,4 @@ class UniverseInput(CellModifierInput):
         return ret
 
     def _update_cell_values(self):
-        if self.universe is not None:
-            self._tree["data"][0].is_negatable_identifier = True
-            self._tree["data"][0].value = self.universe.number
-            self._tree["data"][0].is_negative = self.not_truncated
+        pass

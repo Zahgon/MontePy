@@ -94,11 +94,11 @@ class Transform(data_input.DataInputAbstract, Numbered_MCNP_Object):
 
     @staticmethod
     def _has_number():
-        return True
+        pass
 
     @staticmethod
     def _has_classifier():
-        return 0
+        pass
 
     @property
     def hidden_transform(self):
@@ -110,7 +110,7 @@ class Transform(data_input.DataInputAbstract, Numbered_MCNP_Object):
         -------
         bool
         """
-        return self._pass_through
+        pass
 
     @make_prop_pointer("_is_in_degrees", bool)
     def is_in_degrees(self):
@@ -140,15 +140,11 @@ class Transform(data_input.DataInputAbstract, Numbered_MCNP_Object):
         -------
         numpy.ndarray
         """
-        return self._displacement_vector
+        pass
 
     @displacement_vector.setter
     def displacement_vector(self, vector):
-        if not isinstance(vector, np.ndarray):
-            raise TypeError("displacement_vector must be a numpy array")
-        if len(vector) != 3:
-            raise ValueError("displacement_vector must have three components")
-        self._displacement_vector = vector
+        pass
 
     @property
     def rotation_matrix(self):
@@ -158,15 +154,11 @@ class Transform(data_input.DataInputAbstract, Numbered_MCNP_Object):
         -------
         numpy.ndarray
         """
-        return self._rotation_matrix
+        pass
 
     @rotation_matrix.setter
     def rotation_matrix(self, matrix):
-        if not isinstance(matrix, np.ndarray):
-            raise TypeError("rotation_matrix must be a numpy array")
-        if len(matrix) < 5 or len(matrix) > 9:
-            raise ValueError("rotation_matrix must have between 5 and 9 components.")
-        self._rotation_matrix = matrix
+        pass
 
     @make_prop_pointer("_is_main_to_aux", bool)
     def is_main_to_aux(self):
@@ -177,7 +169,7 @@ class Transform(data_input.DataInputAbstract, Numbered_MCNP_Object):
         -------
         bool
         """
-        return self._is_main_to_aux
+        pass
 
     def __str__(self):
         return f"TRANSFORM: {self.number}"
@@ -191,57 +183,10 @@ class Transform(data_input.DataInputAbstract, Numbered_MCNP_Object):
 
     def _update_values(self):
         # update in degrees
-        if self._classifier.modifier is None:
-            self._classifier.modifier = self._generate_default_node(
-                str, "", padding=None
-            )
-        if self.is_in_degrees:
-            self._classifier.modifier.value = "*"
-        else:
-            self._classifier.modifier.value = ""
-        # update displacement vector
-        new_values = []
-        list_iter = iter(self.data)
-        length = len(self.data)
-        for value, node in zip(self.displacement_vector, list_iter):
-            node.value = value
-            new_values.append(node)
-        # update the rotation matrix
-        # test if the rotation matrix has info, or was specified or main_to_aux is needed
-        needs_rotation = (
-            np.any(self.rotation_matrix)
-            or len(self.data) >= 8
-            or not self.is_main_to_aux
-        )
-        if needs_rotation:
-            flat_pack = self.rotation_matrix
-            i = -1
-            for i, (value, node) in enumerate(zip(flat_pack, list_iter)):
-                node.value = value
-                new_values.append(node)
-            if i < len(flat_pack) - 1:
-                for value in flat_pack[i + 1 :]:
-                    node = self._generate_default_node(float, value)
-                    self.data.append(node)
-                    new_values.append(node)
-            # if main to aux specified or is needed
-            if len(self.data) == 13 or not self.is_main_to_aux:
-                if len(self.data) == 13:
-                    node = self.data[-1]
-                else:
-                    node = self._generate_default_node(int, 1)
-                    node.is_negatable_identifier = True
-                    self.data.append(node)
-                node.is_negative = not self.is_main_to_aux
-                new_values.append(node)
-        # Trigger shortcut recompression
-        self.data.update_with_new_values(new_values)
+        pass
 
     def validate(self):
-        if self.displacement_vector is None or len(self.displacement_vector) != 3:
-            raise IllegalState(
-                f"Transform: {self.number} does not have a valid displacement Vector"
-            )
+        pass
 
     def equivalent(self, other, tolerance):
         """Determines if this is effectively equivalent to another transformation
@@ -260,21 +205,4 @@ class Transform(data_input.DataInputAbstract, Numbered_MCNP_Object):
             True iff all transform elements in both are within the
             tolerance of each other.
         """
-
-        if self.is_in_degrees != other.is_in_degrees:
-            return False
-
-        if self.is_main_to_aux != other.is_main_to_aux:
-            return False
-
-        for i, component in enumerate(self.displacement_vector):
-            if abs(component - other.displacement_vector[i]) >= tolerance:
-                return False
-
-        if len(self.rotation_matrix) > 0:
-            if len(other.rotation_matrix) == 0:
-                return False
-            for i, component in enumerate(self.rotation_matrix):
-                if abs(component - other.rotation_matrix[i]) >= tolerance:
-                    return False
-        return True
+        pass

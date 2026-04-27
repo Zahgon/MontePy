@@ -26,15 +26,11 @@ import montepy
 
 
 def _link_geometry_to_cell(self, geom):
-    geom._cell = self
-    geom._add_new_children_to_cell(geom)
+    pass
 
 
 def _lattice_deprecation_warning():
-    warnings.warn(
-        message="Cell.lattice is deprecated in favor of Cell.lattice_type",
-        category=DeprecationWarning,
-    )
+    pass
 
 
 class Cell(Numbered_MCNP_Object):
@@ -177,49 +173,15 @@ class Cell(Numbered_MCNP_Object):
 
     def _parse_geometry(self):
         """Parses the cell's geometry definition, and stores it"""
-        geometry = self._tree["geometry"]
-        if geometry is not None:
-            self._geometry = HalfSpace.parse_input_node(geometry)
-        else:
-            self._geometry = None
+        pass
 
     def _parse_keyword_modifiers(self):
         """Parses the parameters to make the object and load as an attribute"""
-        found_class_prefixes = set()
-        for key, value in self.parameters.nodes.items():
-            for input_class in PREFIX_MATCHES:
-                prefix = input_class._class_prefix()
-                if input_class in Cell._INPUTS_TO_PROPERTY and prefix in key.lower():
-                    attr, ban_repeat = Cell._INPUTS_TO_PROPERTY[input_class]
-                    key = str(value["classifier"]).lower()
-                    found_class_prefixes.add(value["classifier"].prefix.value.lower())
-                    input = input_class(in_cell_block=True, key=key, value=value)
-                    if not getattr(self, attr).set_in_cell_block:
-                        setattr(self, attr, input)
-                    else:
-                        if not ban_repeat:
-                            getattr(self, attr).merge(
-                                input_class(in_cell_block=True, key=key, value=value)
-                            )
-        # Add defaults to tree
-        for input_class, (attr, _) in self._INPUTS_TO_PROPERTY.items():
-            has_imp = False
-            class_pref = input_class._class_prefix()
-            if class_pref in found_class_prefixes:
-                continue
-            if class_pref == "imp":
-                for key in self._tree["parameters"].nodes.keys():
-                    if class_pref in key:
-                        has_imp = True
-                        break
-            if (class_pref == "imp" and not has_imp) or class_pref != "imp":
-                tree = getattr(self, attr)._tree
-                self._tree["parameters"].append(tree, True)
+        pass
 
     def _load_blank_modifiers(self):
         """Goes through and populates all the modifier attributes"""
-        for input_class, (attr, _) in self._INPUTS_TO_PROPERTY.items():
-            setattr(self, attr, input_class(in_cell_block=True))
+        pass
 
     @property
     def importance(self):
@@ -251,25 +213,15 @@ class Cell(Numbered_MCNP_Object):
         Universe
             the Universe the cell is in.
         """
-        return self._universe.universe
+        pass
 
     @universe.setter
     def universe(self, value):
-        if value is None:
-            if self._problem:
-                if 0 not in self._problem.universes.numbers:
-                    self._problem.universes.append(Universe(0))
-                value = self._problem.universes[0]
-            else:
-                self._universe._universe = None
-                return
-        if not isinstance(value, Universe):
-            raise TypeError("universe must be set to a Universe")
-        self._universe.universe = value
+        pass
 
     @universe.deleter
     def universe(self):
-        self.universe = None
+        pass
 
     @property
     def fill(self):
@@ -288,9 +240,7 @@ class Cell(Numbered_MCNP_Object):
     @property
     def _fill_transform(self):
         """A simple wrapper to get the transform of the fill or None."""
-        if self.fill:
-            return self.fill.transform
-        return None  # pragma: no cover
+        pass
 
     @property
     def not_truncated(self):
@@ -316,17 +266,11 @@ class Cell(Numbered_MCNP_Object):
             True if this cell has been marked as not being truncated by
             the parent filled cell.
         """
-        if self.universe.number == 0:
-            return False
-        return self._universe.not_truncated
+        pass
 
     @not_truncated.setter
     def not_truncated(self, value):
-        if not isinstance(value, bool):
-            raise TypeError("not_truncated_by_parent must be a bool")
-        if self.universe.number == 0 and value:
-            raise ValueError("can't specify if cell is truncated for universe 0")
-        self._universe._not_truncated = value
+        pass
 
     @property
     def old_universe_number(self):
@@ -337,7 +281,7 @@ class Cell(Numbered_MCNP_Object):
         int
             the number of the Universe for the cell in the input file.
         """
-        return self._universe.old_number
+        pass
 
     @property
     def lattice_type(self):
@@ -348,15 +292,15 @@ class Cell(Numbered_MCNP_Object):
         LatticeType
             the type of lattice being used
         """
-        return self._lattice.lattice
+        pass
 
     @lattice_type.setter
     def lattice_type(self, value):
-        self._lattice.lattice = value
+        pass
 
     @lattice_type.deleter
     def lattice_type(self):
-        self._lattice.lattice = None
+        pass
 
     @property
     def lattice(self):
@@ -365,18 +309,15 @@ class Cell(Numbered_MCNP_Object):
 
             Use :func:`lattice_type` instead.
         """
-        _lattice_deprecation_warning()
-        return self.lattice_type
+        pass
 
     @lattice.setter
     def lattice(self, value):
-        _lattice_deprecation_warning()
-        self.lattice_type = value
+        pass
 
     @lattice.deleter
     def lattice(self):
-        _lattice_deprecation_warning()
-        self.lattice_type = None
+        pass
 
     @property
     def volume(self):
@@ -416,7 +357,7 @@ class Cell(Numbered_MCNP_Object):
             True iff MCNP will try to calculate the volume for this
             cell.
         """
-        return self._volume.is_mcnp_calculated
+        pass
 
     @property
     def volume_is_set(self):
@@ -427,7 +368,7 @@ class Cell(Numbered_MCNP_Object):
         bool
             true if the volume is manually set.
         """
-        return self._volume.set
+        pass
 
     @make_prop_val_node("_old_number")
     def old_number(self):
@@ -511,22 +452,15 @@ class Cell(Numbered_MCNP_Object):
             the atom density. If no density is set or it is in mass
             density will return None.
         """
-        if self._density and not self._is_atom_dens:
-            raise AttributeError(f"Cell {self.number} is in mass density.")
-        return self._density
+        pass
 
     @atom_density.setter
     def atom_density(self, density: float):
-        if not isinstance(density, Real):
-            raise TypeError("Atom density must be a number.")
-        elif density < 0:
-            raise ValueError("Atom density must be a positive number.")
-        self._is_atom_dens = True
-        self._density = float(density)
+        pass
 
     @atom_density.deleter
     def atom_density(self):
-        self._density = None
+        pass
 
     @property
     def mass_density(self) -> float:
@@ -538,22 +472,15 @@ class Cell(Numbered_MCNP_Object):
             the mass density. If no density is set or it is in atom
             density will return None.
         """
-        if self._density and self._is_atom_dens:
-            raise AttributeError(f"Cell {self.number} is in atom density.")
-        return self._density
+        pass
 
     @mass_density.setter
     def mass_density(self, density: float):
-        if not isinstance(density, Real):
-            raise TypeError("Mass density must be a number.")
-        elif density < 0:
-            raise ValueError("Mass density must be a positive number.")
-        self._is_atom_dens = False
-        self._density = float(density)
+        pass
 
     @mass_density.deleter
     def mass_density(self):
-        self._density = None
+        pass
 
     @property
     def is_atom_dens(self):
@@ -565,7 +492,7 @@ class Cell(Numbered_MCNP_Object):
         -------
         bool
         """
-        return self._is_atom_dens
+        pass
 
     @make_prop_val_node("_old_mat_number")
     def old_mat_number(self):
@@ -587,7 +514,7 @@ class Cell(Numbered_MCNP_Object):
         -------
         Surfaces
         """
-        return self._surfaces
+        pass
 
     @property
     def parameters(self) -> dict[str, str]:
@@ -601,13 +528,11 @@ class Cell(Numbered_MCNP_Object):
         dict[str, str]
             a dictionary of the key-value pairs of the parameters.
         """
-        return self._parameters
+        pass
 
     @parameters.setter
     def parameters(self, params):
-        if not isinstance(params, dict):
-            raise TypeError("parameters must be a dict")
-        self._parameters = params
+        pass
 
     @property
     def complements(self):
@@ -615,7 +540,7 @@ class Cell(Numbered_MCNP_Object):
 
         :rtype: :class:`montepy.Cells`
         """
-        return self._complements
+        pass
 
     @property
     def cells_complementing_this(self):
@@ -627,11 +552,7 @@ class Cell(Numbered_MCNP_Object):
         -------
         collections.abc.Generator[Cell, None, None]
         """
-        if self._problem:
-            for cell in self._problem.cells:
-                if cell != self:
-                    if self in cell.complements:
-                        yield cell
+        pass
 
     def update_pointers(self, cells, materials, surfaces):
         """Attaches this object to the appropriate objects for surfaces and materials.
@@ -674,62 +595,17 @@ class Cell(Numbered_MCNP_Object):
             the old surface. The values are a tuple of the old surface,
             and then the new surface.
         """
-        new_deleting_dict = {}
-
-        def get_num(obj):
-            if isinstance(obj, Integral):
-                return obj
-            return obj.number
-
-        for num, (dead_surface, new_surface) in deleting_dict.items():
-            if dead_surface in self.surfaces:
-                new_deleting_dict[get_num(dead_surface)] = (dead_surface, new_surface)
-        if len(new_deleting_dict) > 0:
-            self.geometry.remove_duplicate_surfaces(new_deleting_dict)
-            for dead_surface, _ in new_deleting_dict.values():
-                self.surfaces.remove(dead_surface)
+        pass
 
     def _update_values(self):
-        if self.material is not None:
-            mat_num = self.material.number
-            self._tree["material"]["density"].is_negative = not self.is_atom_dens
-        else:
-            mat_num = 0
-        self._tree["material"]["mat_number"].value = mat_num
-        self._geometry._update_values()
-        self._tree.nodes["geometry"] = self.geometry.node
-        for input_class, (attr, _) in self._INPUTS_TO_PROPERTY.items():
-            getattr(self, attr)._update_values()
+        pass
 
     def _generate_default_tree(self, number: int = None):
-        material = syntax_node.SyntaxNode(
-            "material",
-            {
-                "mat_number": self._generate_default_node(int, 0),
-                "density": self._generate_default_node(float, None),
-            },
-        )
-        geom_node = self._generate_default_node(int, -1)
-        self._tree = syntax_node.SyntaxNode(
-            "cell",
-            {
-                "cell_num": self._generate_default_node(int, number),
-                "material": material,
-                "geometry": None,
-                "parameters": syntax_node.ParametersNode(),
-            },
-        )
+        pass
 
     def validate(self):
         """Validates that the cell is in a usable state."""
-        if self._density and self.material is None:
-            raise IllegalState(f"Cell {self.number} has a density set but no material")
-        if self.material is not None and not self._density:
-            raise IllegalState(
-                f"Cell {self.number} has a non-void material but no density"
-            )
-        if self.geometry is None or len(self.geometry) == 0:
-            raise IllegalState(f"Cell {self.number} has no geometry defined.")
+        pass
 
     def link_to_problem(self, problem):
         super().link_to_problem(problem)
@@ -801,59 +677,7 @@ class Cell(Numbered_MCNP_Object):
         list
             a list of strings for the lines that this input will occupy.
         """
-        self.validate()
-        self._update_values()
-        self._tree.check_for_graveyard_comments()
-        modifier_keywords = {
-            cls._class_prefix(): cls for cls in self._INPUTS_TO_PROPERTY.keys()
-        }
-
-        def cleanup_last_line(ret):
-            last_line = ret.splitlines()[-1]
-            # check if adding to end of comment
-            if last_line.lower().startswith("c ") and last_line[-1] != "\n":
-                return ret + "\n" + " " * BLANK_SPACE_CONTINUE
-            if not last_line[-1].isspace():
-                return ret + " "
-            return ret
-
-        ret = ""
-        with warnings.catch_warnings(record=True) as ws:
-
-            for key, node in self._tree.nodes.items():
-                if key != "parameters":
-                    ret += node.format()
-                else:
-                    printed_importance = False
-                    final_param = next(reversed(node.nodes.values()))
-                    for param in node.nodes.values():
-                        if (
-                            param["classifier"].prefix.value.lower()
-                            in modifier_keywords
-                        ):
-                            cls = modifier_keywords[
-                                param["classifier"].prefix.value.lower()
-                            ]
-                            attr, _ = self._INPUTS_TO_PROPERTY[cls]
-                            if attr == "_importance":
-                                if printed_importance:
-                                    continue
-                                printed_importance = True
-                            # add trailing space to comment if necessary
-                            ret = cleanup_last_line(ret)
-                            ret += "\n".join(
-                                getattr(self, attr).format_for_mcnp_input(
-                                    mcnp_version, param is not final_param
-                                )
-                            )
-                        else:
-                            # add trailing space to comment if necessary
-                            ret = cleanup_last_line(ret)
-                            ret += param.format()
-            # check for accidental empty lines from subsequent cell modifiers that didn't print
-        self._flush_line_expansion_warning(ret, ws)
-        ret = "\n".join([l for l in ret.splitlines() if l.strip()])
-        return self.wrap_string_for_mcnp(ret, mcnp_version, True)
+        pass
 
     def clone(
         self,
@@ -891,88 +715,4 @@ class Cell(Numbered_MCNP_Object):
         Cell
             a cloned copy of this cell.
         """
-        if not isinstance(clone_material, bool):
-            raise TypeError(
-                f"clone_material must be a boolean. {clone_material} given."
-            )
-        if not isinstance(clone_region, bool):
-            raise TypeError(f"clone_region must be a boolean. {clone_region} given.")
-        if not isinstance(starting_number, (Integral, type(None))):
-            raise TypeError(
-                f"Starting_number must be an int. {type(starting_number)} given."
-            )
-        if not isinstance(step, (Integral, type(None))):
-            raise TypeError(f"step must be an int. {type(step)} given.")
-        if starting_number is not None and starting_number <= 0:
-            raise ValueError(f"starting_number must be >= 1. {starting_number} given.")
-        if step is not None and step <= 0:
-            raise ValueError(f"step must be >= 1. {step} given.")
-        if starting_number is None:
-            starting_number = (
-                self._problem.cells.starting_number if self._problem else 1
-            )
-        if step is None:
-            step = self._problem.cells.step if self._problem else 1
-        # get which properties to copy over
-        keys = set(vars(self))
-        keys.remove("_material")
-        result = Cell.__new__(Cell)
-        if clone_material:
-            if self.material is not None:
-                result._material = self._material.clone()
-            else:
-                result._material = None
-        else:
-            result._material = self._material
-        special_keys = {"_surfaces", "_complements"}
-        keys -= special_keys
-        memo = {}
-
-        def num(obj):
-            if isinstance(obj, Integral):
-                return obj
-            return obj.number
-
-        # copy simple stuff
-        for key in keys:
-            attr = getattr(self, key)
-            setattr(result, key, copy.deepcopy(attr, memo))
-        # Clear collection ref so cloned cell isn't linked to original collection
-        # This prevents number conflict checks against the original collection
-        # The clone will be properly linked when added to a collection
-        result._collection_ref = None
-        # copy geometry
-        for special in special_keys:
-            new_objs = []
-            collection = getattr(self, special)
-            region_change_map = {}
-            # get starting number
-            if not self._problem:
-                child_starting_number = starting_number
-            else:
-                child_starting_number = None
-            # ensure the new geometry gets mapped to the new surfaces
-            for obj in collection:
-                if clone_region:
-                    new_obj = obj.clone(
-                        starting_number=child_starting_number, step=step
-                    )
-                    # avoid num collision of problem isn't handling this.
-                    if child_starting_number:
-                        child_starting_number = new_obj.number + step
-                else:
-                    new_obj = obj
-                region_change_map[num(obj)] = (obj, new_obj)
-                new_objs.append(new_obj)
-            setattr(result, special, type(collection)(new_objs))
-            result.geometry.remove_duplicate_surfaces(region_change_map)
-        if self._problem:
-            result.number = self._problem.cells.request_number(starting_number, step)
-            if add_collect:
-                self._problem.cells.append(result)
-        else:
-            for number in itertools.count(starting_number, step):
-                result.number = number
-                if number != self.number:
-                    break
-        return result
+        pass

@@ -23,17 +23,7 @@ class _ClassifierInput(Input):
 
     def tokenize(self):
         """Returns one token after all starting comments and spaces."""
-        last_in_comment = True
-        for token in super().tokenize():
-            if token is None:
-                break
-            if last_in_comment:
-                if token.type not in {"COMMENT", "SPACE"}:
-                    last_in_comment = False
-            else:
-                if token.type == "SPACE":
-                    break
-            yield token
+        pass
 
 
 class DataInputAbstract(MCNP_Object):
@@ -139,9 +129,7 @@ class DataInputAbstract(MCNP_Object):
         list
             the particles listed in the input if any. Otherwise None
         """
-        if self._particles:
-            return self._particles
-        return None
+        pass
 
     @property
     def prefix(self):
@@ -156,7 +144,7 @@ class DataInputAbstract(MCNP_Object):
         str
             The prefix read from the input
         """
-        return self._prefix.lower()
+        pass
 
     @property
     def prefix_modifier(self):
@@ -170,7 +158,7 @@ class DataInputAbstract(MCNP_Object):
             the prefix modifier that was parsed if any. None if
             otherwise.
         """
-        return self._modifier
+        pass
 
     @property
     def data(self):
@@ -181,7 +169,7 @@ class DataInputAbstract(MCNP_Object):
         montepy.input_parser.syntax_node.ListNode
             The syntax tree with the information.
         """
-        return self._tree["data"]
+        pass
 
     @property
     def classifier(self):
@@ -194,7 +182,7 @@ class DataInputAbstract(MCNP_Object):
         montepy.input_parser.syntax_node.ClassifierNode
             the classifier for this data_input.
         """
-        return self._tree["classifier"]
+        pass
 
     def validate(self):
         pass
@@ -242,13 +230,7 @@ class DataInputAbstract(MCNP_Object):
         MalformedInputError
             if the name is invalid for this DataInput
         """
-        self._classifier = self._tree["classifier"]
-        self.__enforce_name(input)
-        self._input_number = self._classifier.number
-        self._prefix = self._classifier._prefix.value
-        if self._classifier.particles:
-            self._particles = self._classifier.particles.particles
-        self._modifier = self._classifier.modifier
+        pass
 
     def __enforce_name(self, input):
         """Checks that the name is valid.
@@ -263,37 +245,7 @@ class DataInputAbstract(MCNP_Object):
         MalformedInputError
             if the name is invalid for this DataInput
         """
-        classifier = self._classifier
-        if self._class_prefix:
-            if classifier.prefix.value.lower() != self._class_prefix():
-                raise MalformedInputError(
-                    input,
-                    f"{self._tree['classifier'].format()} has the wrong prefix for {type(self)}",
-                )
-            if self._has_number():
-                try:
-                    num = classifier.number.value
-                    assert num >= 0
-                except (AttributeError, AssertionError) as e:
-                    raise MalformedInputError(
-                        input,
-                        f"{classifier} does not contain a valid number",
-                    )
-            if not self._has_number() and classifier.number is not None:
-                raise MalformedInputError(
-                    input,
-                    f"{classifier} cannot have a number for {type(self)}",
-                )
-            if self._has_classifier() == 2 and classifier.particles is None:
-                raise MalformedInputError(
-                    input,
-                    f"{classifier} doesn't have a particle classifier for {type(self)}",
-                )
-            if self._has_classifier() == 0 and classifier.particles is not None:
-                raise MalformedInputError(
-                    input,
-                    f"{classifier} cannot have a particle classifier for {type(self)}",
-                )
+        pass
 
     def __lt__(self, other):
         type_comp = self.prefix < other.prefix
@@ -332,11 +284,11 @@ class DataInput(DataInputAbstract):
 
     @property
     def _has_number(self):  # pragma: no cover
-        return None
+        pass
 
     @property
     def _has_classifier(self):  # pragma: no cover
-        return None
+        pass
 
     def _load_correct_parser(self, prefix):
         """Decides if a specialized parser needs to be loaded for barebone
@@ -344,16 +296,7 @@ class DataInput(DataInputAbstract):
 
         .. versionadded:: 0.3.0
         """
-        PARAM_PARSER = ParamOnlyDataParser
-        TALLY_PARSER = montepy.input_parser.tally_parser.TallyParser
-        PARSER_PREFIX_MAP = {
-            "f": TALLY_PARSER,
-            "fm": TALLY_PARSER,
-            "fs": montepy.input_parser.tally_seg_parser.TallySegmentParser,
-            "sdef": PARAM_PARSER,
-        }
-        if prefix.lower() in PARSER_PREFIX_MAP:
-            self._parser = PARSER_PREFIX_MAP[prefix.lower()]()
+        pass
 
 
 class ForbiddenDataInput(DataInputAbstract):
@@ -391,11 +334,11 @@ class ForbiddenDataInput(DataInputAbstract):
 
     @property
     def _has_number(self):  # pragma: no cover
-        return None
+        pass
 
     @property
     def _has_classifier(self):  # pragma: no cover
-        return None
+        pass
 
     def _error_out(self):
         """ """
@@ -408,7 +351,7 @@ class ForbiddenDataInput(DataInputAbstract):
 
     @property
     def _prop_error(self):
-        self._error_out()
+        pass
 
     data = _prop_error
     """
@@ -438,4 +381,4 @@ class ForbiddenDataInput(DataInputAbstract):
         list
             a list of strings for the lines that this input will occupy.
         """
-        return self._input.input_lines
+        pass

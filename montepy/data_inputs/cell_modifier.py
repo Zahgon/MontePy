@@ -62,22 +62,7 @@ class CellModifierInput(DataInputAbstract):
         pass
 
     def _generate_default_data_tree(self):
-        list_node = syntax_node.ListNode("number sequence")
-        list_node.append(self._generate_default_node(float, None))
-        classifier = syntax_node.ClassifierNode()
-        classifier.prefix = self._generate_default_node(
-            str, self._class_prefix().upper(), None
-        )
-        classifier.padding = syntax_node.PaddingNode(" ")
-        self._tree = syntax_node.SyntaxNode(
-            self._class_prefix(),
-            {
-                "start_pad": syntax_node.PaddingNode(),
-                "classifier": classifier,
-                "keyword": syntax_node.ValueNode(None, str, None),
-                "data": list_node,
-            },
-        )
+        pass
 
     @property
     def in_cell_block(self):
@@ -87,12 +72,12 @@ class CellModifierInput(DataInputAbstract):
         -------
         bool
         """
-        return self._in_cell_block
+        pass
 
     @property
     def set_in_cell_block(self):
         """True if this data were set in the cell block in the input"""
-        return self._set_in_cell_block
+        pass
 
     @abstractmethod
     def merge(self, other):
@@ -176,22 +161,7 @@ class CellModifierInput(DataInputAbstract):
         bool
             True if this object should be included in the output
         """
-        if self.in_cell_block:
-            # if has to be all or nothing printed
-            if (
-                hasattr(self, "_ALL_OR_NOTHING")
-                and self._problem
-                and self._problem.print_in_data_block._get_all_or_none(
-                    self._class_prefix()
-                )
-            ):
-                return True
-            return self.has_information
-        attr, _ = montepy.Cell._INPUTS_TO_PROPERTY[type(self)]
-        for cell in self._problem.cells:
-            if getattr(cell, attr).has_information:
-                return True
-        return False
+        pass
 
     @property
     @abstractmethod
@@ -216,12 +186,7 @@ class CellModifierInput(DataInputAbstract):
             a list of the ValueNodes to update the data block syntax
             tree with
         """
-        ret = []
-        attr, _ = montepy.Cell._INPUTS_TO_PROPERTY[type(self)]
-        for cell in self._problem.cells:
-            input = getattr(cell, attr)
-            ret.append(input._tree_value)
-        return ret
+        pass
 
     @abstractmethod
     def _update_cell_values(self):
@@ -229,11 +194,7 @@ class CellModifierInput(DataInputAbstract):
         pass
 
     def _update_values(self):
-        if self.in_cell_block:
-            self._update_cell_values()
-        else:
-            new_vals = self._collect_new_values()
-            self.data.update_with_new_values(new_vals)
+        pass
 
     def _format_tree(self):
         """Formats the syntax tree for printing in an input file.
@@ -246,7 +207,7 @@ class CellModifierInput(DataInputAbstract):
             a string of the text to write out to the input file (not
             wrapped yet for MCNP).
         """
-        return self._tree.format()
+        pass
 
     def format_for_mcnp_input(
         self,
@@ -271,39 +232,7 @@ class CellModifierInput(DataInputAbstract):
         list
             a list of strings for the lines that this input will occupy.
         """
-        self.validate()
-        self._tree.check_for_graveyard_comments(has_following)
-        if not self._problem:
-            print_in_data_block = not self.in_cell_block
-        else:
-            print_in_data_block = self._problem.print_in_data_block[
-                self._class_prefix().upper()
-            ]
-
-        """
-        Boolean logic
-        A = self.in_Cell_block
-        B = print_in_data_block
-        C = is_worth_printing
-
-        Logic:
-            1. A!BC + !ABC
-            2. C *(A!B + !AB)
-            3. C * (A xor B)
-            4. C * (A != B)
-        """
-        # print in either block
-        if always_print or (
-            self.in_cell_block != print_in_data_block and self._is_worth_printing
-        ):
-            self._update_values()
-            return self.wrap_string_for_mcnp(
-                self._format_tree(),
-                mcnp_version,
-                True,
-                suppress_blank_end=not self.in_cell_block,
-            )
-        return []
+        pass
 
     def mcnp_str(self, mcnp_version: tuple[int] = None):
         """Returns a string of this input as it would appear in an MCNP input file.
@@ -322,13 +251,4 @@ class CellModifierInput(DataInputAbstract):
 
         TODO: cellmodifier
         """
-        if mcnp_version is None:
-            if self._problem is not None:
-                mcnp_version = self._problem.mcnp_version
-            else:
-                mcnp_version = montepy.MCNP_VERSION
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            return "\n".join(
-                self.format_for_mcnp_input(mcnp_version, always_print=True)
-            )
+        pass

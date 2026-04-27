@@ -33,7 +33,7 @@ class CellDataPrintController:
 
     def _get_all_or_none(self, key):
         """ """
-        return self._all_or_nothing.get(key.upper(), False)
+        pass
 
     def __str__(self):
         return f"Print data in data block: {self._print_data}"

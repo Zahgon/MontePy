@@ -15,22 +15,12 @@ class ThermalParser(DataParser):
 
     @_("introduction thermal_law_sequence")
     def thermal_mat(self, p):
-        ret = {}
-        for key, node in p.introduction.nodes.items():
-            ret[key] = node
-        ret["data"] = p.thermal_law_sequence
-        return syntax_node.SyntaxNode("thermal scattering", ret)
+        pass
 
     @_("thermal_law", "thermal_law_sequence thermal_law")
     def thermal_law_sequence(self, p):
-        if len(p) == 1:
-            sequence = syntax_node.ListNode("thermal law sequence")
-            sequence.append(p[0])
-        else:
-            sequence = p[0]
-            sequence.append(p[1])
-        return sequence
+        pass
 
     @_("THERMAL_LAW", "THERMAL_LAW padding")
     def thermal_law(self, p):
-        return self._flush_phrase(p, str)
+        pass

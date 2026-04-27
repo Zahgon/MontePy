@@ -22,10 +22,7 @@ from montepy.utilities import *
 
 
 def _surf_type_validator(self, surf_type):
-    if surf_type not in self._allowed_surface_types():
-        raise ValueError(
-            f"{type(self).__name__} must be a surface of type: {[e.value for e in self._allowed_surface_types()]}"
-        )
+    pass
 
 
 @dataclass
@@ -94,101 +91,30 @@ class _SurfaceClassFactory(_ExceptionContextAdder):
 
     @classmethod
     def build_params_props(metaclass, namespace, spec, param_loaders):
-        for param in spec.params:
-            param_loaders.append(
-                _ParamLoader(
-                    f"_{param.name}",
-                    param.is_tuple,
-                    param.start_idx,
-                    param.tuple_length,
-                )
-            )
-            if param.is_tuple:
-                namespace[param.name] = metaclass.build_tuple_prop(param)
-            else:
-                namespace[param.name] = metaclass.build_scalar_prop(param)
+        pass
 
     @classmethod
     def build_tuple_prop(metacls, param):
-        attr_name = f"_{param.name}"
-        base_func = metacls.gen_tuple_getter(attr_name)
-        base_func.__name__ = param.name
-        base_func.__doc__ = base_func.__doc__.format(
-            **{"tuple_str": ", ".join(["float"] * param.tuple_length)} | asdict(param)
-        )
-        setter = metacls.gen_tuple_setter(
-            attr_name,
-            param.tuple_length,
-            param.name,
-            param.types,
-            param.base_type,
-            param.validator,
-        )
-        return property(base_func, setter)
+        pass
 
     @classmethod
     def build_scalar_prop(metacls, param):
-        base_func = metacls.gen_scalar_getter()
-        base_func.__name__ = param.name
-        base_func.__doc__ = base_func.__doc__.format(**asdict(param))
-        return make_prop_val_node(
-            f"_{param.name}", param.types, param.base_type, param.validator
-        )(base_func)
+        pass
 
     @classmethod
     def gen_scalar_getter(meta_class):
-        def dummy_function(self) -> float:
-            """
-            {description}
-
-            Returns
-            -------
-            float
-            """
-            pass
-
-        return dummy_function
+        pass
 
     @classmethod
     def gen_tuple_getter(meta_class, hidden_param):
-        def dummy_tuple_function(self) -> float:
-            """
-            {description}
-
-            Returns
-            -------
-            tuple[{tuple_str}]
-            """
-            data = getattr(self, hidden_param)
-            return tuple(x.value for x in data)
-
-        return dummy_tuple_function
+        pass
 
     @classmethod
     def gen_tuple_setter(
         meta_class, hidden_param, length, name, types, base_type, validator
     ):
         # singular element name: strip trailing 's' if the tuple name ends in one
-        elem_name = name[:-1] if name.endswith("s") else name
-
-        def dummy_tuple_setter(self, vals):
-            if not isinstance(vals, (list, tuple)):
-                raise TypeError(f"{name} must be a list or tuple")
-            if len(vals) != length:
-                raise ValueError(f"{name} must have exactly {length} elements")
-            converted = []
-            for val in vals:
-                if types and not isinstance(val, (*types, Real)):
-                    raise TypeError(f"{elem_name} must be a number. {val} given.")
-                if base_type is not None:
-                    val = base_type(val)
-                if validator is not None:
-                    validator(self, val)
-                converted.append(val)
-            for in_val, storage in zip(converted, getattr(self, hidden_param)):
-                storage.value = in_val
-
-        return dummy_tuple_setter
+        pass
 
 
 class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
@@ -302,17 +228,7 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
         self._load_params()
 
     def _load_params(self):
-        self._enforce_constants()
-        for param_loader in self._PARAM_LOADERS:
-            data = self._surface_constants[
-                param_loader.start_idx : param_loader.start_idx
-                + param_loader.tuple_length
-            ]
-            if param_loader.is_tuple:
-                data = tuple(data)
-            else:
-                data = data[0]
-            setattr(self, param_loader.attr_name, data)
+        pass
 
     def _enforce_constants(self, _validation_call=False):
         pass
@@ -326,7 +242,7 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
         -------
         int
         """
-        return cls._NUM_PARAMS
+        pass
 
     @classmethod
     def _allowed_surface_types(cls):
@@ -337,9 +253,7 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
         -------
         set[SurfaceType]
         """
-        if cls._ALLOWED_SURFACE_TYPES is None:
-            return set(SurfaceType)
-        return cls._ALLOWED_SURFACE_TYPES
+        pass
 
     def _generate_default_tree(
         self, number: int = None, surface_type: Union[SurfaceType, str] = None
@@ -359,36 +273,7 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
         self._number_of_params: int
             the number of surface constants in the default syntax tree.
         """
-        data = syntax_node.ListNode("surf list")
-        for _ in range(self._number_of_params()):
-            data.append(self._generate_default_node(float, None))
-        num = self._generate_default_node(int, number)
-        num.is_negatable_identifier = True
-        pointer = self._generate_default_node(int, None)
-        pointer.is_negatable_identifier = True
-        if surface_type is not None:
-            if not isinstance(surface_type, (SurfaceType, str)):
-                raise TypeError(f"The surface_type must be of type: SurfaceType or str")
-            if isinstance(surface_type, SurfaceType):
-                surface_type = surface_type.value
-        surf_type = self._generate_default_node(str, surface_type)
-        surf_num = syntax_node.SyntaxNode(
-            "surf_num",
-            {
-                "modifier": syntax_node.ValueNode(None, str, never_pad=True),
-                "number": num,
-            },
-        )
-        self._tree = syntax_node.SyntaxNode(
-            "Surf tree",
-            {
-                "start_pad": syntax_node.PaddingNode(),
-                "surface_num": surf_num,
-                "pointer": pointer,
-                "surface_type": surf_type,
-                "data": data,
-            },
-        )
+        pass
 
     @make_prop_val_node(
         "_surface_type", (SurfaceType, str), SurfaceType, validator=_surf_type_validator
@@ -412,13 +297,11 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
         -------
         bool
         """
-        return self._is_reflecting
+        pass
 
     @is_reflecting.setter
     def is_reflecting(self, reflect):
-        if not isinstance(reflect, bool):
-            raise TypeError("is_reflecting must be set to a bool")
-        self._is_reflecting = reflect
+        pass
 
     @property
     def is_white_boundary(self):
@@ -428,13 +311,11 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
         -------
         bool
         """
-        return self._is_white_boundary
+        pass
 
     @is_white_boundary.setter
     def is_white_boundary(self, white):
-        if not isinstance(white, bool):
-            raise TypeError("is_white_boundary must be set to a bool")
-        self._is_white_boundary = white
+        pass
 
     @property
     def surface_constants(self):
@@ -444,24 +325,11 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
         -------
         list
         """
-        ret = []
-        for val in self._surface_constants:
-            ret.append(val.value)
-        return ret
+        pass
 
     @surface_constants.setter
     def surface_constants(self, constants):
-        if not isinstance(constants, list):
-            raise TypeError("surface_constants must be a list")
-        if len(constants) != len(self._surface_constants):
-            raise ValueError(f"Cannot change the length of the surface constants.")
-        for constant in constants:
-            if not isinstance(constant, Real):
-                raise TypeError(
-                    f"The surface constant provided: {constant} must be a float"
-                )
-        for i, value in enumerate(constants):
-            self._surface_constants[i].value = value
+        pass
 
     @make_prop_val_node("_old_transform_number")
     def old_transform_number(self):
@@ -521,10 +389,7 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
         -------
         collections.abc.Generator
         """
-        if self._problem:
-            for cell in self._problem.cells:
-                if self in cell.surfaces:
-                    yield cell
+        pass
 
     def __str__(self):
         return f"SURFACE: {self.number}, {self.surface_type}"
@@ -580,38 +445,10 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
                 )
 
     def validate(self):
-        if self.number is None or self.number < 1:
-            raise IllegalState(
-                f"Surface: {self.number} does not have a valid number set."
-            )
-        if self.surface_type is None:
-            raise IllegalState(
-                f"Surface: {self.number} does not have a surface type set."
-            )
-        self._enforce_constants(_validation_call=True)
-        if any(c is None for c in self.surface_constants):
-            raise IllegalState(
-                f"Surface: {self.number} does not have all required constants set."
-            )
+        pass
 
     def _update_values(self):
-        modifier = self._tree["surface_num"]["modifier"]
-        if self.is_reflecting:
-            modifier.value = "*"
-        elif self.is_white_boundary:
-            modifier.value = "+"
-        else:
-            modifier.value = ""
-        if self.transform is not None:
-            self._old_transform_number.value = self.transform.number
-            self._old_transform_number.is_negative = False
-            self._tree.nodes["pointer"] = self._old_transform_number
-        elif self.periodic_surface is not None:
-            self._old_periodic_surface.value = self.periodic_surface.number
-            self._old_periodic_surface.is_negative = True
-            self._tree.nodes["pointer"] = self._old_periodic_surface
-        else:
-            self._tree.nodes["pointer"].value = None
+        pass
 
     def __lt__(self, other):
         return self.number < other.number
@@ -645,30 +482,7 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
         list
             A list of the surfaces that are identical
         """
-        if self.old_periodic_surface:
-            return []
-        ret = []
-        # do not assume transform and periodic surfaces are the same.
-        for surface in surfaces:
-            if surface == self or surface.surface_type != self.surface_type:
-                continue
-            if surface.old_periodic_surface:
-                continue
-            if (self.transform is None) != (surface.transform is None):
-                continue
-            if self.transform and not self.transform.equivalent(
-                surface.transform, tolerance
-            ):
-                continue
-            if np.all(
-                np.isclose(
-                    self.surface_constants,
-                    surface.surface_constants,
-                    rtol=tolerance,
-                )
-            ):
-                ret.append(surface)
-        return ret
+        pass
 
     def __neg__(self):
         if not self.number or self.number <= 0:
@@ -691,8 +505,7 @@ class Surface(Numbered_MCNP_Object, metaclass=_SurfaceClassFactory):
 
 
 def _enforce_positive_radius(self, value):
-    if value < 0.0:
-        raise ValueError(f"Radius must be positive. {value} given")
+    pass
 
 
 # ---------------------------------------------------------------------------
@@ -1435,18 +1248,7 @@ class GeneralPlane(Surface, metaclass=_SurfaceClassFactory, spec=_general_plane_
     _VARIABLE_NUM_PARAMS = True
 
     def _enforce_constants(self, _validation_call=False):
-        if len(self.surface_constants) not in {4, 9}:
-            message = (
-                f"A GeneralPlane must have either 4 or 9 surface constants. "
-                f"{len(self.surface_constants)} constants are provided."
-            )
-            if len(self.surface_constants) < 9:
-                if not _validation_call:
-                    raise ValueError(message)
-                else:
-                    raise IllegalState(message)
-            else:
-                warnings.warn(message, SurfaceConstantsWarning)
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -1871,41 +1673,18 @@ class ConeOnAxis(Surface, metaclass=_SurfaceClassFactory, spec=_cone_on_axis_spe
         -------
         int or None
         """
-        sc = self.surface_constants
-        if len(sc) > 2:
-            return sc[2]
-        return None
+        pass
 
     @sign.setter
     def sign(self, value):
-        if value is None:
-            del self.sign
-            return
-        if value not in {1, -1}:
-            raise ValueError(f"sign must be +1 or -1. {value} given.")
-        if len(self._surface_constants) > 2:
-            self._surface_constants[2].value = value
-        else:
-            node = self._generate_default_node(int, value)
-            self._surface_constants.append(node)
-            self._tree["data"].append(node)
+        pass
 
     @sign.deleter
     def sign(self):
-        if len(self._surface_constants) > 2:
-            node = self._surface_constants.pop()
-            self._tree["data"].remove(node)
+        pass
 
     def _enforce_constants(self, _validation_call=False):
-        n = len(self.surface_constants)
-        if n not in {2, 3}:
-            message = (
-                f"A {type(self).__name__} must have 2 or 3 surface constants "
-                f"(2 required + optional nappe flag), but {n} were given."
-            )
-            if not _validation_call:
-                raise ValueError(message)
-            raise IllegalState(message)
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -2172,41 +1951,18 @@ class ConeParAxis(Surface, metaclass=_SurfaceClassFactory, spec=_cone_par_axis_s
         -------
         int or None
         """
-        sc = self.surface_constants
-        if len(sc) > 4:
-            return sc[4]
-        return None
+        pass
 
     @sign.setter
     def sign(self, value):
-        if value is None:
-            del self.sign
-            return
-        if value not in {1, -1}:
-            raise ValueError(f"sign must be +1 or -1. {value} given.")
-        if len(self._surface_constants) > 4:
-            self._surface_constants[4].value = value
-        else:
-            node = self._generate_default_node(int, value)
-            self._surface_constants.append(node)
-            self._tree["data"].append(node)
+        pass
 
     @sign.deleter
     def sign(self):
-        if len(self._surface_constants) > 4:
-            node = self._surface_constants.pop()
-            self._tree["data"].remove(node)
+        pass
 
     def _enforce_constants(self, _validation_call=False):
-        n = len(self.surface_constants)
-        if n not in {4, 5}:
-            message = (
-                f"A {type(self).__name__} must have 4 or 5 surface constants "
-                f"(4 required + optional nappe flag), but {n} were given."
-            )
-            if not _validation_call:
-                raise ValueError(message)
-            raise IllegalState(message)
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -2832,24 +2588,11 @@ class Torus(Surface, metaclass=_SurfaceClassFactory, spec=_torus_spec):
         ValueError
             If :attr:`minor_radius_1` and :attr:`minor_radius_2` differ.
         """
-        r1, r2 = self.minor_radius_1, self.minor_radius_2
-        if r1 is None or r2 is None:
-            return None
-        if not math.isclose(r1, r2):
-            raise ValueError(
-                f"minor_radius is only defined when minor_radius_1 and "
-                f"minor_radius_2 are equal. Got {r1} and {r2}."
-            )
-        return r1
+        pass
 
     @minor_radius.setter
     def minor_radius(self, value):
-        if not isinstance(value, (float, int)):
-            raise TypeError(f"minor_radius must be a number. {value} given.")
-        value = float(value)
-        _enforce_positive_radius(self, value)
-        self.minor_radius_1 = value
-        self.minor_radius_2 = value
+        pass
 
 
 # ---------------------------------------------------------------------------

@@ -16,22 +16,11 @@ class TallyParser(DataParser):
 
     @_("introduction tally_specification")
     def tally(self, p):
-        ret = {}
-        for key, node in p.introduction.nodes.items():
-            ret[key] = node
-        ret["data"] = p.tally_specification
-        return syntax_node.SyntaxNode("data", ret)
+        pass
 
     @_("tally_numbers", "tally_numbers end_phrase")
     def tally_specification(self, p):
-        if hasattr(p, "end_phrase"):
-            text = p.end_phrase
-        else:
-            text = syntax_node.ValueNode(None, str)
-
-        return syntax_node.SyntaxNode(
-            "tally list", {"tally": p.tally_numbers, "end": text}
-        )
+        pass
 
     @_("PARTICLE", "PARTICLE padding")
     def end_phrase(self, p):
@@ -42,7 +31,7 @@ class TallyParser(DataParser):
         ValueNode
             a float ValueNode
         """
-        return self._flush_phrase(p, str)
+        pass
 
     @_(
         "tally_numbers tally_numbers",
@@ -51,28 +40,11 @@ class TallyParser(DataParser):
         "tally_numbers padding",
     )
     def tally_numbers(self, p):
-        if hasattr(p, "tally_numbers"):
-            ret = p.tally_numbers
-            ret.nodes["right"] += p.padding
-            return ret
-        if hasattr(p, "tally_numbers1"):
-            return syntax_node.SyntaxNode("tally tree", {"left": p[0], "right": p[1]})
-        else:
-            left = syntax_node.PaddingNode(None)
-            right = syntax_node.PaddingNode(None)
-            return syntax_node.SyntaxNode(
-                "tally set", {"left": left, "tally": p[0], "right": right}
-            )
+        pass
 
     @_(
         '"(" number_sequence ")"',
         '"(" padding number_sequence ")"',
     )
     def tally_group(self, p):
-        left = syntax_node.PaddingNode(p[0])
-        if hasattr(p, "padding"):
-            left.append(p.padding)
-        right = syntax_node.PaddingNode(p[-1])
-        return syntax_node.SyntaxNode(
-            "tally set", {"left": left, "tally": p.number_sequence, "right": right}
-        )
+        pass

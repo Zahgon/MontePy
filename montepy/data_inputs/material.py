@@ -91,13 +91,7 @@ class _DefaultLibraries:
 
     @staticmethod
     def _validate_key(key):
-        if not isinstance(key, (str, LibraryType)):
-            raise TypeError(
-                f"Key must be in Library or str format. {key} of type {type(key).__name__} given."
-            )
-        if not isinstance(key, LibraryType):
-            key = LibraryType(key.upper())
-        return key
+        pass
 
     @staticmethod
     def _generate_default_node(key: LibraryType, val: str):
@@ -111,8 +105,7 @@ class _DefaultLibraries:
         return syntax_node.SyntaxNode("mat library", ret)
 
     def _load_node(self, key: Union[str, LibraryType], node: syntax_node.SyntaxNode):
-        key = self._validate_key(key)
-        self._libraries[key] = node
+        pass
 
     def __getstate__(self):
         return {"_libraries": self._libraries}
@@ -121,7 +114,7 @@ class _DefaultLibraries:
         self._libraries = state["_libraries"]
 
     def _link_to_parent(self, parent_mat: Material):
-        self._parent = weakref.ref(parent_mat)
+        pass
 
 
 class _MatCompWrapper:
@@ -137,8 +130,7 @@ class _MatCompWrapper:
     def __iter__(self):
 
         def generator():
-            for component in self._parent:
-                yield component[self._index]
+            pass
 
         return generator()
 
@@ -324,60 +316,28 @@ class Material(data_input.DataInputAbstract, Numbered_MCNP_Object):
         self, nuclide: Nuclide, fraction: syntax_node.ValueNode, is_first: bool = False
     ):
         """Grabs and parses the nuclide and fraction from the init function, and loads it."""
-        isotope = Nuclide(node=nuclide)
-        fraction.is_negatable_float = True
-        if is_first:
-            self._is_atom_fraction = not fraction.is_negative
-        else:
-            # if switching fraction formatting
-            if fraction.is_negative == self._is_atom_fraction:
-                raise MalformedInputError(
-                    input,
-                    f"Material definitions for material: {self.number} cannot use atom and mass fraction at the same time",
-                )
-        self._elements.add(isotope.element)
-        self._nuclei.add(isotope.nucleus)
-        self._components.append((isotope, fraction))
+        pass
 
     def _grab_default(self, param: syntax_node.SyntaxNode):
         """Grabs and parses default libraris from init process."""
-        try:
-            lib_type = LibraryType(param["classifier"].prefix.value.upper())
-            self._default_libs._load_node(lib_type, param)
-        # skip extra parameters
-        except ValueError:
-            pass
+        pass
 
     def _create_default_tree(self):
-        classifier = syntax_node.ClassifierNode()
-        classifier.number = self._number
-        classifier.number.never_pad = True
-        classifier.prefix = syntax_node.ValueNode("M", str, never_pad=True)
-        classifier.padding = syntax_node.PaddingNode(" ")
-        mats = syntax_node.MaterialsNode("mat stuff")
-        self._tree = syntax_node.SyntaxNode(
-            "mats",
-            {
-                "start_pad": syntax_node.PaddingNode(),
-                "classifier": classifier,
-                "data": mats,
-            },
-        )
+        pass
 
     def _append_param_lib(self, node: syntax_node.SyntaxNode):
         """Adds the given syntax node to this Material's data list.
 
         This is called from _DefaultLibraries.
         """
-        self._ensure_has_ending_padding()
-        self._tree["data"].append_param(node)
+        pass
 
     def _delete_param_lib(self, node: syntax_node.SyntaxNode):
         """Deletes the given syntax node from this Material's data list.
 
         This is called from _DefaultLibraries.
         """
-        self._tree["data"].nodes.remove((node,))
+        pass
 
     @make_prop_val_node("_old_number")
     def old_number(self) -> int:
@@ -492,24 +452,7 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
         TypeError
             If arguments of the wrong type are given.
         """
-        if not isinstance(nuclide, (Nuclide, str)):
-            raise TypeError(f"nuclide must be a Nuclide. {nuclide} given.")
-        if isinstance(nuclide, str):
-            nuclide = Nuclide(nuclide)
-        if not isinstance(library_type, (str, LibraryType)):
-            raise TypeError(
-                f"Library_type must be a LibraryType. {library_type} given."
-            )
-        if not isinstance(library_type, LibraryType):
-            library_type = LibraryType(library_type.upper())
-        if nuclide.library.library_type == library_type:
-            return nuclide.library
-        lib = self.default_libraries[library_type]
-        if lib:
-            return lib
-        if self._problem:
-            return self._problem.materials.default_libraries[library_type]
-        return None
+        pass
 
     def __getitem__(self, idx):
         """"""
@@ -523,12 +466,11 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
 
     @staticmethod
     def __unwrap_comp(comp):
-        return (comp[0], comp[1].value)
+        pass
 
     def __iter__(self):
         def gen_wrapper():
-            for comp in self._components:
-                yield self.__unwrap_comp(comp)
+            pass
 
         return gen_wrapper()
 
@@ -584,30 +526,7 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
             self.__delitem(0)
 
     def __delitem(self, idx):
-        comp = self._components[idx]
-        element = self[idx][0].element
-        nucleus = self[idx][0].nucleus
-        found_el = False
-        found_nuc = False
-        # keep indices positive for testing.
-        if idx < 0:
-            idx += len(self)
-        # determine if other components use this element and nucleus
-        for i, (nuclide, _) in enumerate(self):
-            if i == idx:
-                continue
-            if nuclide.element == element:
-                found_el = True
-            if nuclide.nucleus == nucleus:
-                found_nuc = True
-            if found_el and found_nuc:
-                break
-        if not found_el:
-            self._elements.remove(element)
-        if not found_nuc:
-            self._nuclei.remove(nucleus)
-        self._tree["data"].nodes.remove((comp[0]._tree, comp[1]))
-        del self._components[idx]
+        pass
 
     def __contains__(self, nuclide):
         if not isinstance(nuclide, (Nuclide, Nucleus, Element, str, Integral)):
@@ -694,14 +613,7 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
         new_library : Union[str, Library]
             the new library to set all Nuclides to use.
         """
-        if not isinstance(new_library, (Library, str)):
-            raise TypeError(
-                f"new_library must be a Library or str. {new_library} given."
-            )
-        if isinstance(new_library, str):
-            new_library = Library(new_library)
-        for nuclide, _ in self:
-            nuclide.library = new_library
+        pass
 
     def add_nuclide(self, nuclide: NuclideLike, fraction: float):
         """Add a new component to this material of the given nuclide, and fraction.
@@ -716,12 +628,7 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
         fraction : float
             the fraction of this component being added.
         """
-        if not isinstance(nuclide, (Nuclide, str, Integral)):
-            raise TypeError(
-                f"Nuclide must of type Nuclide, str, or int. {nuclide} of type {type(nuclide)} given."
-            )
-        nuclide = self._promote_nuclide(nuclide, True)
-        self.append((nuclide, fraction))
+        pass
 
     def contains_all(
         self,
@@ -795,9 +702,7 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
             if the fraction is not positive or zero, or if nuclide
             cannot be interpreted as a Nuclide.
         """
-        return self._contains_arb(
-            *nuclides, bool_func=all, threshold=threshold, strict=strict
-        )
+        pass
 
     def contains_any(
         self,
@@ -858,26 +763,12 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
             if the fraction is not positive or zero, or if nuclide
             cannot be interpreted as a Nuclide.
         """
-        return self._contains_arb(
-            *nuclides, bool_func=any, threshold=threshold, strict=strict
-        )
+        pass
 
     @staticmethod
     def _promote_nuclide(nuclide, strict):
         # This is necessary for python 3.9
-        if not isinstance(nuclide, (Nuclide, Nucleus, Element, str, Integral)):
-            raise TypeError(
-                f"Nuclide must be a type that can be converted to a Nuclide. The allowed types are: "
-                f"Nuclide, Nucleus, str, int. {nuclide} given."
-            )
-        if isinstance(nuclide, (str, Integral)):
-            nuclide = Nuclide(nuclide)
-        # treat elemental as element
-        if isinstance(nuclide, (Nucleus, Nuclide)) and nuclide.A == 0 and not strict:
-            nuclide = nuclide.element
-        if isinstance(nuclide, Nuclide) and not str(nuclide.library) and not strict:
-            nuclide = nuclide.nucleus
-        return nuclide
+        pass
 
     def _contains_arb(
         self,
@@ -886,53 +777,7 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
         threshold: float = 0.0,
         strict: bool = False,
     ) -> bool:
-        nuclide_finders = []
-        if not isinstance(threshold, Real):
-            raise TypeError(
-                f"Threshold must be a float. {threshold} of type: {type(threshold)} given"
-            )
-        if threshold < 0.0:
-            raise ValueError(f"Threshold must be positive or zero. {threshold} given.")
-        if not isinstance(strict, bool):
-            raise TypeError(
-                f"Strict must be bool. {strict} of type: {type(strict)} given."
-            )
-        for nuclide in nuclides:
-            nuclide_finders.append(self._promote_nuclide(nuclide, strict))
-
-        # fail fast
-        if bool_func == all:
-            for nuclide in nuclide_finders:
-                if nuclide not in self and bool_func == all:
-                    return False
-
-        nuclides_search = {}
-        nuclei_search = {}
-        element_search = {}
-        for nuclide in nuclide_finders:
-            if isinstance(nuclide, Element):
-                element_search[nuclide] = 0.0
-            if isinstance(nuclide, Nucleus):
-                nuclei_search[nuclide] = 0.0
-            if isinstance(nuclide, Nuclide):
-                nuclides_search[str(nuclide).lower()] = 0.0
-
-        for nuclide, fraction in self:
-            if str(nuclide).lower() in nuclides_search:
-                nuclides_search[str(nuclide).lower()] += fraction
-            if nuclide.nucleus in nuclei_search:
-                nuclei_search[nuclide.nucleus] += fraction
-            if nuclide.element in element_search:
-                element_search[nuclide.element] += fraction
-
-        threshold_check = lambda x: x > threshold
-        return bool_func(
-            (
-                bool_func(map(threshold_check, nuclides_search.values())),
-                bool_func(map(threshold_check, nuclei_search.values())),
-                bool_func(map(threshold_check, element_search.values())),
-            )
-        )
+        pass
 
     def clear(self):
         """Clears all nuclide components from this material.
@@ -947,9 +792,7 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
 
         .. versionadded:: 1.0.0
         """
-        total_frac = sum(self.values)
-        for _, val_node in self._components:
-            val_node.value /= total_frac
+        pass
 
     @property
     def values(self):
@@ -1075,56 +918,18 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
         -------
         Generator[Nuclide]
         """
-
-        def setter(old_val, new_val):
-            if not isinstance(new_val, Nuclide):
-                raise TypeError(
-                    f"Nuclide must be set to a Nuclide. {new_val} of type {type(new_val)} given."
-                )
-            return (new_val, old_val[1])
-
-        return _MatCompWrapper(self, 0, setter)
+        pass
 
     def __prep_element_filter(self, filter_obj):
         """Makes a filter function for an element.
 
         For use by find
         """
-        if isinstance(filter_obj, str):
-            filter_obj = Element.get_by_symbol(filter_obj).Z
-        if isinstance(filter_obj, Element):
-            filter_obj = filter_obj.Z
-        wrapped_filter = self.__prep_filter(filter_obj, "Z")
-        return wrapped_filter
+        pass
 
     def __prep_filter(self, filter_obj, attr=None):
         """Makes a filter function wrapper"""
-        if filter_obj is None:
-            return lambda _: True
-
-        if isinstance(filter_obj, slice):
-
-            def slicer(val):
-                if attr is not None:
-                    val = getattr(val, attr)
-                if filter_obj.start:
-                    start = filter_obj.start
-                    if val < filter_obj.start:
-                        return False
-                else:
-                    start = 0
-                if filter_obj.stop:
-                    if val >= filter_obj.stop:
-                        return False
-                if filter_obj.step:
-                    if (val - start) % filter_obj.step != 0:
-                        return False
-                return True
-
-            return slicer
-        if attr:
-            return lambda val: getattr(val, attr) == filter_obj
-        return lambda val: val == filter_obj
+        pass
 
     def find(
         self,
@@ -1246,60 +1051,7 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
             then a tuple of their nuclide, and fraction pairs that
             match.
         """
-        # nuclide type enforcement handled by `Nuclide`
-        if not isinstance(element, (Element, str, Integral, slice, type(None))):
-            raise TypeError(
-                f"Element must be only Element, str, int or slice types. {element} of type{type(element)} given."
-            )
-        if not isinstance(A, (Integral, slice, type(None))):
-            raise TypeError(
-                f"A must be an int or a slice. {A} of type {type(A)} given."
-            )
-        if not isinstance(meta_state, (Integral, slice, type(None))):
-            raise TypeError(
-                f"meta_state must an int or a slice. {meta_state} of type {type(meta_state)} given."
-            )
-        if not isinstance(library, (str, slice, type(None))):
-            raise TypeError(
-                f"library must a str or a slice. {library} of type {type(library)} given."
-            )
-        if not isinstance(strict, bool):
-            raise TypeError(
-                f"strict must be a bool. {strict} of type {type(strict)} given."
-            )
-        if name:
-            fancy_nuclide = Nuclide(name)
-            if fancy_nuclide.A == 0 and not strict:
-                element = fancy_nuclide.element
-                fancy_nuclide = None
-        else:
-            fancy_nuclide = None
-        if fancy_nuclide and not fancy_nuclide.library:
-            first_filter = self.__prep_filter(fancy_nuclide.nucleus, "nucleus")
-        else:
-            first_filter = self.__prep_filter(fancy_nuclide)
-
-        # create filter for defaults if strict
-        if strict:
-            # if strict and element switch to A=0
-            if element and A is None:
-                A = 0
-            if library is None:
-                library = ""
-        filters = [
-            first_filter,
-            self.__prep_element_filter(element),
-            self.__prep_filter(A, "A"),
-            self.__prep_filter(meta_state, "meta_state"),
-            self.__prep_filter(library, "library"),
-        ]
-        for idx, component in enumerate(self):
-            for filt in filters:
-                found = filt(component[0])
-                if not found:
-                    break
-            if found:
-                yield idx, component
+        pass
 
     def find_vals(
         self,
@@ -1364,10 +1116,7 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
         Generator[float]
             a generator of fractions whose nuclide matches the criteria.
         """
-        for _, (_, fraction) in self.find(
-            name, element, A, meta_state, library, strict
-        ):
-            yield fraction
+        pass
 
     def __bool__(self):
         return bool(self._components)
@@ -1391,28 +1140,13 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
         Generator[Cell]
             an iterator of the Cell objects which use this.
         """
-        if self._problem:
-            for cell in self._problem.cells:
-                if cell.material == self:
-                    yield cell
+        pass
 
     def format_for_mcnp_input(self, mcnp_version):
-        lines = super().format_for_mcnp_input(mcnp_version)
-        if self.thermal_scattering is not None:
-            lines += self.thermal_scattering.format_for_mcnp_input(mcnp_version)
-        return lines
+        pass
 
     def _update_values(self):
-        for nuclide, fraction in self._components:
-            node = nuclide._tree
-            parts = node.value.split(".")
-            fraction.is_negative = not self.is_atom_fraction
-            if (
-                len(parts) > 1
-                and parts[-1] != str(nuclide.library)
-                or (len(parts) == 1 and str(nuclide.library))
-            ):
-                node.value = nuclide.mcnp_str()
+        pass
 
     def add_thermal_scattering(self, law):
         """Adds thermal scattering law to the material
@@ -1422,14 +1156,7 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
         law : str
             the law that is mcnp formatted
         """
-        if not isinstance(law, str):
-            raise TypeError(
-                f"Thermal Scattering law for material {self.number} must be a string"
-            )
-        self._thermal_scattering = thermal_scattering.ThermalScatteringLaw(
-            material=self
-        )
-        self._thermal_scattering.add_scattering_law(law)
+        pass
 
     def update_pointers(self, data_inputs: list[montepy.data_inputs.DataInput]):
         """Updates pointer to the thermal scattering data
@@ -1447,11 +1174,11 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
 
     @staticmethod
     def _has_number():
-        return True
+        pass
 
     @staticmethod
     def _has_classifier():
-        return 0
+        pass
 
     def __repr__(self):
         ret = f"MATERIAL: {self.number} fractions: "
@@ -1492,18 +1219,10 @@ See <https://www.montepy.org/migrations/migrate0_1.html> for more information ""
         list[Element]
             a sorted list of elements by total fraction
         """
-        element_frac = co.Counter()
-        for nuclide, fraction in self:
-            element_frac[nuclide.element] += fraction
-        element_sort = sorted(element_frac.items(), key=lambda p: p[1], reverse=True)
-        elements = [p[0] for p in element_sort]
-        return elements
+        pass
 
     def validate(self):
-        if len(self._components) == 0 and self.number != 0:
-            raise IllegalState(
-                f"Material: {self.number} does not have any components defined."
-            )
+        pass
 
     def __eq__(self, other):
         if not isinstance(other, Material):

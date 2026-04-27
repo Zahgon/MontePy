@@ -24,36 +24,14 @@ class MaterialParser(DataParser):
 
     @_("mat_datum", "mat_data mat_datum")
     def mat_data(self, p):
-        if len(p) == 1:
-            ret = syntax_node.MaterialsNode("mat stuff")
-        else:
-            ret = p.mat_data
-        datum = p.mat_datum
-        if isinstance(datum, tuple):
-            ret.append_nuclide(datum)
-        elif isinstance(datum, syntax_node.ListNode):
-            [ret.append_nuclide(n) for n in self._convert_to_isotope(datum)]
-        else:
-            ret.append_param(datum)
-        return ret
+        pass
 
     def _convert_to_isotope(self, old):
-        new_list = []
-
-        def batch_gen():
-            it = iter(old)
-            while batch := tuple(itertools.islice(it, 2)):
-                yield batch
-
-        for group in batch_gen():
-            if group[0].type != str:
-                group[0].convert_to_str()
-            new_list.append(("foo", *group))
-        return new_list
+        pass
 
     @_("isotope_fraction", "even_number_sequence", "parameter", "mat_parameter")
     def mat_datum(self, p):
-        return p[0]
+        pass
 
     @_(
         "classifier param_seperator library",
@@ -66,13 +44,10 @@ class MaterialParser(DataParser):
         SyntaxNode
             the parameter.
         """
-        return syntax_node.SyntaxNode(
-            p.classifier.prefix.value,
-            {"classifier": p.classifier, "seperator": p.param_seperator, "data": p[2]},
-        )
+        pass
 
     @_("NUMBER_WORD")
     @_("NUMBER_WORD padding")
     def library(self, p):
         """A library name."""
-        return self._flush_phrase(p, str)
+        pass

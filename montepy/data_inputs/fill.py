@@ -15,11 +15,7 @@ from montepy.utilities import *
 
 
 def _verify_3d_index(self, indices):
-    for index in indices:
-        if not isinstance(index, Integral):
-            raise TypeError(f"Index values for fill must be an int. {index} given.")
-    if len(indices) != 3:
-        raise ValueError(f"3 values must be given for fill. {indices} given")
+    pass
 
 
 class Fill(CellModifierInput):
@@ -79,41 +75,20 @@ class Fill(CellModifierInput):
                     )
 
     def _generate_default_cell_tree(self):
-        classifier = syntax_node.ClassifierNode()
-        classifier.prefix = self._generate_default_node(
-            str, self._class_prefix().upper(), None, never_pad=True
-        )
-        self._tree = syntax_node.SyntaxNode(
-            "fill",
-            {
-                "classifier": classifier,
-                "param_seperator": self._generate_default_node(str, "=", None),
-                "data": self._generate_cell_data_tree(),
-            },
-        )
+        pass
 
     @staticmethod
     def _generate_cell_data_tree():
         """
         Generates a default syntax tree for the data of a cell fill (indices, universes, transform).
         """
-        return syntax_node.SyntaxNode(
-            "cell fill",
-            {
-                "indices": syntax_node.ListNode("fill indices"),
-                "universes": syntax_node.ListNode("fill universes"),
-                "transform": syntax_node.ListNode("fill transform"),
-            },
-        )
+        pass
 
     def _precondition_tree(self, data):
         """
         Converts a listNode payload (if only one universe is given) to the proper syntax tree.
         """
-        new_data = self._generate_cell_data_tree()
-        new_data.nodes["universes"] = data
-        self._tree.nodes["data"] = new_data
-        return new_data
+        pass
 
     def _parse_cell_input(self, key, value):
         """Parses the information provided in the cell input.
@@ -125,49 +100,7 @@ class Fill(CellModifierInput):
         value : str
             the value given in the cell
         """
-        data = value["data"]
-        if not isinstance(data, syntax_node.SyntaxNode):
-            data = self._precondition_tree(data)
-        if len(data["indices"]) > 0:
-            self._parse_matrix(value)
-        else:
-            uni_data = data["universes"]
-            try:
-                val = uni_data[0]
-                val.convert_to_int()
-                assert val.value >= 0
-                self._old_number = val
-            except (TypeError, AssertionError) as e:
-                raise ValueError(
-                    f"The fill universe must be a valid integer ≥ 0, {data} was given"
-                )
-            # ensure only one universe is given
-            if len(uni_data) >= 2:
-                raise ValueError(
-                    f"Fill cannot have two universes in this format. {data.format()} given"
-                )
-        if len(data["transform"]) > 0:
-            trans_data = data["transform"][1:-1]
-            if len(trans_data) == 1:
-                try:
-                    transform = trans_data[0]
-                    transform.convert_to_int()
-                    assert transform.value > 0
-                    self._hidden_transform = False
-                    self._old_transform_number = transform
-                except AssertionError as e:
-                    raise ValueError(
-                        "Transform number must be a positive integer. {words[0]} was given."
-                    )
-            elif len(trans_data) > 1:
-                modifier = value["classifier"].modifier
-                if modifier and "*" in modifier.value:
-                    in_key = "*TR1"
-                else:
-                    in_key = "TR1"
-                input = Input([in_key + " " + trans_data.format()], BlockType.DATA)
-                self._transform = Transform(input, pass_through=True)
-                self._hidden_transform = True
+        pass
 
     def _parse_matrix(self, value):
         """Parses a matrix fill of universes.
@@ -177,62 +110,7 @@ class Fill(CellModifierInput):
         value : SyntaxNode
             the value in the cell
         """
-        self._multi_universe = True
-        words = value["data"]["indices"]
-        self._min_index = np.zeros((3,), dtype=np.dtype(int))
-        self._max_index = np.zeros((3,), dtype=np.dtype(int))
-        limits_iter = (
-            it.islice(words, 0, None, 3),
-            it.islice(words, 1, None, 3),
-            it.islice(words, 2, None, 3),
-        )
-        for axis, min_val, seperator, max_val in zip(
-            Fill.DIMENSIONS.values(), *limits_iter
-        ):
-            for val, limit_holder in zip(
-                (min_val, max_val), (self._min_index, self._max_index)
-            ):
-                try:
-                    val.convert_to_int()
-                    limit_holder[axis] = val.value
-                except ValueError as e:
-                    raise ValueError(
-                        f"The lattice limits must be an integer. {val.value} was given"
-                    )
-        for min_val, max_val in zip(self.min_index, self.max_index):
-            if min_val > max_val:
-                raise ValueError(
-                    "The minimum value must be smaller than the max value."
-                    f"Min: {min_val}, Max: {max_val}, Input: {value.format()}"
-                )
-        self._old_numbers = np.zeros(self._sizes, dtype=np.dtype(int))
-        words = iter(value["data"]["universes"])
-        new_nodes = []
-        for k in self._axis_range(2):
-            for j in self._axis_range(1):
-                for i in self._axis_range(0):
-                    try:
-                        try:
-                            val = next(words)
-                        # if ended early
-                        except StopIteration:
-                            words = it.cycle([None])
-                            val = None
-                        if val is None:
-                            val = self._generate_default_node(int, None)
-                            new_nodes.append(val)
-                        else:
-                            val.convert_to_int()
-                            assert val.value >= 0
-                        self._old_numbers[i][j][k] = val.value if val.value else 0
-                    except (ValueError, AssertionError) as e:
-                        raise ValueError(
-                            f"Values provided must be valid universes. {val.value} given."
-                        )
-
-        # inset new nodes
-        for new_node in new_nodes:
-            value["data"]["universes"].append(new_node)
+        pass
 
     @staticmethod
     def _class_prefix():
@@ -240,11 +118,11 @@ class Fill(CellModifierInput):
 
     @staticmethod
     def _has_number():
-        return False
+        pass
 
     @staticmethod
     def _has_classifier():
-        return 0
+        pass
 
     @property
     def universe(self):
@@ -257,25 +135,15 @@ class Fill(CellModifierInput):
         Universe
             the universe that the cell will be filled with, or None
         """
-        if not self.multiple_universes:
-            return self._universe
+        pass
 
     @universe.setter
     def universe(self, value):
-        if not isinstance(value, (Universe, type(None))):
-            raise TypeError(f"Universe must be set to a Universe. {value} given.")
-        if self.multiple_universes:
-            raise ValueError(
-                "A single universe can only be set when multiple_universes is False."
-            )
-        self._universe = value
-        if value is not None:
-            self._universes = None
-            self.multiple_universes = False
+        pass
 
     @universe.deleter
     def universe(self):
-        self._universe = None
+        pass
 
     @property
     def universes(self):
@@ -353,69 +221,15 @@ class Fill(CellModifierInput):
             universes. Arrays with 0, 1, or 2 dimensions are automatically
             expanded to 3D by adding dimensions at the end.
         """
-        if self.multiple_universes:
-            return self._universes
-        return None
+        pass
 
     @universes.setter
     def universes(self, value):
-        if not isinstance(value, (np.ndarray, type(None))):
-            raise TypeError(f"Universes must be set to an array. {value} given.")
-
-        if value is None:
-            self.multiple_universes = False
-            self.universe = None
-            self._universes = None
-            return
-
-        if value.ndim <= 2:
-            for _ in range(3 - value.ndim):
-                value = np.expand_dims(value, axis=value.ndim)
-
-        elif value.ndim > 3:
-            raise ValueError(
-                f"3D array must be given for fill.universes. Array of shape: {value.shape} given."
-            )
-
-        # Setting by universe IDs
-        if np.issubdtype(value.dtype, np.integer):
-            if self._problem is None:
-                raise IllegalState(
-                    "Universe IDs can only be set if the Fill is part of a Problem."
-                )
-
-            universes_array = np.empty(value.shape, dtype=object)
-            for idx_tuple, uid in np.ndenumerate(value):
-                if uid == 0:
-                    universes_array[idx_tuple] = None
-                else:
-                    try:
-                        universes_array[idx_tuple] = self._problem.universes[uid]
-                    except KeyError as e:
-                        raise KeyError(
-                            f"Universe ID {uid} at index {idx_tuple} is not defined in the problem."
-                        ) from e
-            value = universes_array
-
-        def is_universes(array):
-            type_checker = lambda x: isinstance(x, (Universe, type(None)))
-            return map(type_checker, array.flat)
-
-        if value.dtype != np.object_ or not all(is_universes(value)):
-            raise TypeError(
-                f"All values in array must be a Universe (or None). {value} given."
-            )
-        self.multiple_universes = True
-        self._universe = None
-        if self.min_index is None:
-            self.min_index = np.array([0] * 3)
-        self.max_index = self.min_index + np.array(value.shape) - 1
-        self._universes = value
+        pass
 
     @universes.deleter
     def universes(self):
-        self._universes = None
-        self.multiple_universes = False
+        pass
 
     @make_prop_pointer(
         "_min_index",
@@ -462,15 +276,11 @@ class Fill(CellModifierInput):
         bool
             True if this cell contains multiple universes
         """
-        return self._multi_universe
+        pass
 
     @multiple_universes.setter
     def multiple_universes(self, value):
-        if not isinstance(value, bool):
-            raise TypeError("Multiple_univeses must be set to a bool")
-        self._multi_universe = value
-        if not value:
-            self._universes = None
+        pass
 
     @make_prop_val_node("_old_number")
     def old_universe_number(self):
@@ -492,12 +302,7 @@ class Fill(CellModifierInput):
         :class:`numpy.ndarray`
             the old universe numbers
         """
-        if isinstance(self._old_numbers, list):
-            return [
-                num.value if isinstance(num, syntax_node.ValueNode) else num
-                for num in self._old_numbers
-            ]
-        return self._old_numbers
+        pass
 
     @property
     def hidden_transform(self):
@@ -511,23 +316,15 @@ class Fill(CellModifierInput):
         bool
             True iff the transform used is hidden
         """
-        return self._hidden_transform
+        pass
 
     @property
     def has_information(self):
-        if self.in_cell_block:
-            return self.universe is not None or self.universes is not None
+        pass
 
     @property
     def _tree_value(self):
-        if self.transform or self.multiple_universes:
-            raise ValueError(
-                f"Fill can not be in the data block if"
-                " fill transforms and other complex inputs are used."
-            )
-        val = self._old_number
-        val.value = self.universe.number if self.universe else None
-        return val
+        pass
 
     @property
     def transform(self):
@@ -644,7 +441,7 @@ class Fill(CellModifierInput):
         tuple
             a tuple of the matrix shape.
         """
-        return (self._axis_size(0), self._axis_size(1), self._axis_size(2))
+        pass
 
     def __str__(self):
         return f"Fill: Universe: {self.universe}, transform: {self.transform}"
@@ -660,89 +457,22 @@ class Fill(CellModifierInput):
         )
 
     def _update_cell_values(self):
-        if self.transform and self.transform.is_in_degrees:
-            self._tree["classifier"].modifier = "*"
-        else:
-            self._tree["classifier"].modifier = None
-        self._update_cell_transform_values()
-        self._update_cell_universes()
-        self._update_multi_index_limits()
+        pass
 
     def _update_cell_transform_values(self):
         """
         Updates cell fill tree with the new transform data.
         """
-        old_vals = self._tree["data"]["transform"]
-        if self.transform is None:
-            old_vals.nodes.clear()
-            new_vals = []
-        # Update transforms
-        else:
-            if self.transform.hidden_transform:
-                self.transform._update_values()
-                payload = list(self.transform._tree["data"])
-            else:
-                # if started with named transform
-                payload = [self._tree["data"]["transform"][1]]
-                payload[0].value = self.transform.number
-            new_vals = [old_vals[0]] + payload + [old_vals[-1]]
-        self._tree["data"]["transform"].update_with_new_values(new_vals)
+        pass
 
     def _update_cell_universes(self):
         """
         Updates cell fill tree with the universe(s) data.
         """
-        tree = self._tree["data"]["universes"]
-
-        def _value_node_generator():
-            while True:
-                value = syntax_node.ValueNode(None, int)
-                padding = syntax_node.PaddingNode(" ")
-                value.padding = padding
-                yield value
-
-        if self.multiple_universes:
-            get_number = np.vectorize(lambda u: u.number)
-            payload = get_number(self.universes).T.ravel()
-        else:
-            payload = [
-                (
-                    self.universe.number
-                    if self.universe is not None
-                    else self.old_universe_number
-                )
-            ]
-        value_nodes = it.chain(tree, _value_node_generator())
-        buffer = []
-        for universe, value in zip(payload, value_nodes):
-            value.value = universe
-            buffer.append(value)
-        # drop blank values from original
-        for back_idx, node in enumerate(reversed(list(buffer))):
-            # if we should keep something on the right side
-            if node.value or node.token is not None:
-                break
-        buffer = buffer[: len(buffer) - back_idx]
-        tree.update_with_new_values(buffer)
+        pass
 
     def _update_multi_index_limits(self):
         """
         Updates cell fill tree with the indices limit for a multi-universe fill.
         """
-        base_tree = self._tree["data"]["indices"]
-        # clear out old indices if not being used
-        if not self.multiple_universes:
-            base_tree.nodes.clear()
-            return
-        # Need (3 dimensions) x (3 nodes [#, :, #]) for all indices
-        if len(base_tree) != 9:
-            base_tree.nodes.clear()
-            # create blank tree
-            for _ in range(3):
-                base_tree.append(syntax_node.ValueNode(None, int, never_pad=True))
-                base_tree.append(syntax_node.PaddingNode(":"))
-                base_tree.append(syntax_node.ValueNode(None, int))
-        # iterate through starting index of each dimension (3 nodes per dimension)
-        for dimension, base_idx in enumerate(range(0, 8, 3)):
-            base_tree[base_idx].value = self.min_index[dimension]
-            base_tree[base_idx + 2].value = self.max_index[dimension]
+        pass

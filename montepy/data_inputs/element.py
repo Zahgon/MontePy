@@ -43,7 +43,7 @@ class Element(SingletonGroup):
         str
             the atomic symbol
         """
-        return self.__Z_TO_SYMBOL[self.Z]
+        pass
 
     @property
     def Z(self) -> int:
@@ -54,7 +54,7 @@ class Element(SingletonGroup):
         int
             the atomic number
         """
-        return self._Z
+        pass
 
     @property
     def name(self) -> str:
@@ -65,7 +65,7 @@ class Element(SingletonGroup):
         str
             the element's name.
         """
-        return self.__ELEMENT_NAMES[self.symbol]
+        pass
 
     def __str__(self):
         return self.name
@@ -98,11 +98,7 @@ class Element(SingletonGroup):
         UnknownElement
             if there is no element with that symbol.
         """
-        try:
-            Z = cls.__SYMBOL_TO_Z[symbol]
-            return cls(Z)
-        except KeyError:
-            raise UnknownElement(f"The symbol: {symbol}")
+        pass
 
     @classmethod
     def get_by_name(cls, name: str) -> Element:
@@ -120,11 +116,7 @@ class Element(SingletonGroup):
         UnknownElement
             if there is no element with that name.
         """
-        try:
-            symbol = cls.__NAMES_TO_SYMBOLS[name]
-            return cls.get_by_symbol(symbol)
-        except KeyError:
-            raise UnknownElement(f"The name: {name}")
+        pass
 
     __Z_TO_SYMBOL = {
         1: "H",

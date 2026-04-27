@@ -34,7 +34,4 @@ class ReadParser(MCNP_Parser):
         "classifier param_seperator file_phrase",
     )
     def parameter(self, p):
-        return syntax_node.SyntaxNode(
-            p.classifier.prefix.value,
-            {"classifier": p.classifier, "seperator": p.param_seperator, "data": p[2]},
-        )
+        pass

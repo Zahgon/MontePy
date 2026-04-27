@@ -19,19 +19,11 @@ class __DeprecatedLattice:
 
     @property
     def HEXAHEDRA(self):
-        warn(
-            message="Lattice.HEXAHEDRA is deprecated in favor of LatticeType.RECTANGULAR",
-            category=DeprecationWarning,
-        )
-        return LatticeType.RECTANGULAR
+        pass
 
     @property
     def HEXAGONAL(self):
-        warn(
-            message="Lattice.HEXAGONAL is deprecated in favor of LatticeType.HEXAGONAL",
-            category=DeprecationWarning,
-        )
-        return LatticeType.HEXAGONAL
+        pass
 
 
 Lattice = __DeprecatedLattice()

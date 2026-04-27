@@ -50,11 +50,11 @@ class ThermalScatteringLaw(DataInputAbstract):
 
     @staticmethod
     def _has_number():
-        return True
+        pass
 
     @staticmethod
     def _has_classifier():
-        return 0
+        pass
 
     @make_prop_val_node("_old_number")
     def old_number(self):
@@ -74,7 +74,7 @@ class ThermalScatteringLaw(DataInputAbstract):
         -------
         Material
         """
-        return self._parent_material
+        pass
 
     @property
     def thermal_scattering_laws(self):
@@ -84,23 +84,11 @@ class ThermalScatteringLaw(DataInputAbstract):
         -------
         list
         """
-        ret = []
-        for law in self._scattering_laws:
-            ret.append(law.value)
-        return ret
+        pass
 
     @thermal_scattering_laws.setter
     def thermal_scattering_laws(self, laws):
-        if not isinstance(laws, list):
-            raise TypeError("thermal_scattering_laws must be a list")
-        for law in laws:
-            if not isinstance(law, str):
-                raise TypeError(
-                    f"element {law} in thermal_scattering_laws must be a string"
-                )
-        self._scattering_laws.clear()
-        for law in laws:
-            self._scattering_laws.append(self._generate_default_node(str, law))
+        pass
 
     def add_scattering_law(self, law):
         """Adds the requested scattering law to this material
@@ -110,24 +98,13 @@ class ThermalScatteringLaw(DataInputAbstract):
         law : str
             the thermal scattering law to add.
         """
-        self._scattering_laws.append(self._generate_default_node(str, law))
+        pass
 
     def validate(self):
-        if len(self._scattering_laws) == 0:
-            if self.parent_material:
-                message = f"No thermal scattering laws given for MT{self.parent_material.number}."
-            else:
-                message = f"No thermal scattering laws given for thermal scattering {hex(id(self))}"
-            raise IllegalState(message)
+        pass
 
     def _update_values(self):
-        if self.parent_material:
-            self._tree["classifier"].number.value = self.parent_material.number
-        else:
-            raise MalformedInputError(
-                self._input,
-                f"MT{self.old_number} input is detached from a parent material",
-            )
+        pass
 
     def update_pointers(self, data_inputs):
         """Updates pointer to the thermal scattering data

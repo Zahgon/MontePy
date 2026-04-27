@@ -44,11 +44,7 @@ class MCNP_InputFile:
         fh : io.TextIOBase
             An open and writable object, such as a file handle.
         """
-        name = getattr(fh, "name", fh.__class__.__name__)
-        inpfile = cls(path=name)
-        inpfile._fh = fh
-        inpfile._is_stream = True
-        return inpfile
+        pass
 
     @make_prop_pointer("_path")
     def path(self):
@@ -62,11 +58,11 @@ class MCNP_InputFile:
 
     @property
     def name(self):
-        return self._path
+        pass
 
     @property
     def is_stream(self):
-        return self._is_stream
+        pass
 
     @make_prop_pointer("_parent_file")
     def parent_file(self):
@@ -131,23 +127,7 @@ class MCNP_InputFile:
         IsADirectoryError
             if the path given is actually a directory while writing.
         """
-        if "r" in mode:
-            if replace:
-                self._replace_with_space = True
-                mode = "rb"
-                encoding = None
-        self._mode = mode
-        if "w" in mode:
-            if os.path.isfile(self.path) and self._overwrite is not True:
-                raise FileExistsError(
-                    f"{self.path} already exists, and overwrite is not set."
-                )
-            if os.path.isdir(self.path):
-                raise IsADirectoryError(
-                    f"{self.path} is a directory, and cannot be overwritten."
-                )
-        self._fh = open(self.path, mode, encoding=encoding)
-        return self
+        pass
 
     def __enter__(self):
         self._fh.__enter__()
@@ -167,28 +147,15 @@ class MCNP_InputFile:
 
     @staticmethod
     def _clean_line(line):
-        new_line = bytes([code if code < ASCII_CEILING else ord(" ") for code in line])
-        line = new_line.decode("ascii")
-        line = line.replace("\r\n", "\n").replace("\r", "\n")
-        return line
+        pass
 
     def read(self, size=-1):
         """"""
-        if self._fh:
-            ret = self._fh.read(size)
-            if self._mode == "rb" and self._replace_with_space:
-                ret = self._clean_line(ret)
-            self._lineno += ret.count("\n")
-            return ret
+        pass
 
     def readline(self, size=-1):
         """"""
-        if self._fh:
-            ret = self._fh.readline(size)
-            if self._mode == "rb" and self._replace_with_space:
-                ret = self._clean_line(ret)
-            self._lineno += ret.count("\n")
-            return ret
+        pass
 
     def write(self, to_write):
         if self._fh:

@@ -76,22 +76,7 @@ class Cells(NumberedObjectCollection):
         vacuum_cells : list
             the list of cells or cell numbers with 0 importance
         """
-        if not isinstance(vacuum_cells, (list, tuple, set)):
-            raise TypeError("vacuum_cells must be a list or set")
-        cells_buff = set()
-        for cell in vacuum_cells:
-            if not isinstance(cell, (montepy.Cell, Integral)):
-                raise TypeError("vacuum cell must be a Cell or a cell number")
-            if isinstance(cell, Integral):
-                cells_buff.add(self[cell])
-            else:
-                cells_buff.add(cell)
-        vacuum_cells = cells_buff
-        for cell in self:
-            if cell not in vacuum_cells:
-                cell.importance.all = importance
-        for cell in vacuum_cells:
-            cell.importance.all = 0.0
+        pass
 
     @property
     def allow_mcnp_volume_calc(self):
@@ -102,13 +87,11 @@ class Cells(NumberedObjectCollection):
         bool
             true if MCNP will attempt to calculate cell volumes
         """
-        return self._volume.is_mcnp_calculated
+        pass
 
     @allow_mcnp_volume_calc.setter
     def allow_mcnp_volume_calc(self, value):
-        if not isinstance(value, bool):
-            raise TypeError("allow_mcnp_volume_calc must be set to a bool")
-        self._volume.is_mcnp_calculated = value
+        pass
 
     def link_to_problem(self, problem):
         """Links the input to the parent problem for this input.
@@ -197,12 +180,7 @@ class Cells(NumberedObjectCollection):
         self.__setup_blank_cell_modifiers(problem, check_input)
 
     def _run_children_format_for_mcnp(self, data_inputs, mcnp_version):
-        ret = []
-        for attr, _ in montepy.Cell._INPUTS_TO_PROPERTY.values():
-            if getattr(self, attr) not in data_inputs:
-                if buf := getattr(self, attr).format_for_mcnp_input(mcnp_version):
-                    ret += buf
-        return ret
+        pass
 
     def clone(
         self, clone_material=False, clone_region=False, starting_number=None, step=None
@@ -242,26 +220,4 @@ class Cells(NumberedObjectCollection):
         type(self)
             a cloned copy of this object.
         """
-        if not isinstance(starting_number, (Integral, type(None))):
-            raise TypeError(
-                f"Starting_number must be an int. {type(starting_number)} given."
-            )
-        if not isinstance(step, (Integral, type(None))):
-            raise TypeError(f"step must be an int. {type(step)} given.")
-        if starting_number is not None and starting_number <= 0:
-            raise ValueError(f"starting_number must be >= 1. {starting_number} given.")
-        if step is not None and step <= 0:
-            raise ValueError(f"step must be >= 1. {step} given.")
-        if starting_number is None:
-            starting_number = self.starting_number
-        if step is None:
-            step = self.step
-        objs = []
-        for obj in list(self):
-            new_obj = obj.clone(
-                clone_material, clone_region, starting_number, step, add_collect=False
-            )
-            starting_number = new_obj.number
-            objs.append(new_obj)
-            starting_number = new_obj.number + step
-        return type(self)(objs)
+        pass

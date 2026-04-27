@@ -17,9 +17,7 @@ def __create_surface_generator(surf_type):
     """
 
     def closure(obj):
-        for surf in obj.objects:
-            if surf.surface_type == surf_type:
-                yield surf
+        pass
 
     return closure
 

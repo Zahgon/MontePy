@@ -13,14 +13,7 @@ from montepy.utilities import *
 
 
 def _number_validator(self, number):
-    if number < 0:
-        raise ValueError("number must be >= 0")
-
-    # Only validate against collection if linked to a collection
-    if self._collection is not None:
-        collection = self._collection
-        collection.check_number(number)
-        collection._update_number(self.number, number, self)
+    pass
 
 
 class Numbered_MCNP_Object(MCNP_Object):
@@ -53,14 +46,7 @@ class Numbered_MCNP_Object(MCNP_Object):
         self._load_init_num(number)
 
     def _load_init_num(self, number):
-        if number is not None:
-            if not isinstance(number, Integral):
-                raise TypeError(
-                    f"Number must be an int. {number} of type {type(number)} given."
-                )
-            if number < 0:
-                raise ValueError(f"Number must be 0 or greater. {number} given.")
-            self.number = number
+        pass
 
     _CHILD_OBJ_MAP = {}
     """"""
@@ -118,9 +104,7 @@ class Numbered_MCNP_Object(MCNP_Object):
     @property
     def _collection(self):
         """Returns the parent collection this object belongs to, if any."""
-        if self._collection_ref is not None:
-            return self._collection_ref()
-        return None
+        pass
 
     def _link_to_collection(self, collection):
         """Links this object to the given collection via a weakref.
@@ -175,46 +159,4 @@ class Numbered_MCNP_Object(MCNP_Object):
         type(self)
             a cloned copy of this object.
         """
-        if not isinstance(starting_number, (Integral, type(None))):
-            raise TypeError(
-                f"Starting_number must be an int. {type(starting_number)} given."
-            )
-        if not isinstance(step, (Integral, type(None))):
-            raise TypeError(f"step must be an int. {type(step)} given.")
-        if starting_number is not None and starting_number <= 0:
-            raise ValueError(f"starting_number must be >= 1. {starting_number} given.")
-        if step is not None and step <= 0:
-            raise ValueError(f"step must be >= 1. {step} given.")
-        ret = copy.deepcopy(self)
-        if self._problem:
-            ret.link_to_problem(self._problem)
-            test_class = type(self)
-            while test_class != object:
-                try:
-                    collection_type = montepy.MCNP_Problem._NUMBERED_OBJ_MAP[test_class]
-                except KeyError:
-                    test_class = test_class.__base__
-                else:
-                    break
-            else:  # pragma: no cover
-                raise TypeError(
-                    f"Could not find collection type for this object, {self}."
-                )
-
-            collection = getattr(self._problem, collection_type.__name__.lower())
-            if starting_number is None:
-                starting_number = collection.starting_number
-            if step is None:
-                step = collection.step
-            ret.number = collection.request_number(starting_number, step)
-            collection.append(ret)
-            return ret
-        if starting_number is None:
-            starting_number = 1
-        if step is None:
-            step = 1
-        for number in itertools.count(starting_number, step):
-            # only reached if not tied to a problem
-            ret.number = number
-            if number != self.number:
-                return ret
+        pass

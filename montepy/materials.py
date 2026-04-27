@@ -104,9 +104,7 @@ class Materials(NumberedDataObjectCollection):
             if the fraction is not positive or zero, or if nuclide
             cannot be interpreted as a Nuclide.
         """
-        return self._contains_arb(
-            *nuclides, bool_func=any, threshold=threshold, strict=strict
-        )
+        pass
 
     def get_containing_all(
         self,
@@ -168,9 +166,7 @@ class Materials(NumberedDataObjectCollection):
             if the fraction is not positive or zero, or if nuclide
             cannot be interpreted as a Nuclide.
         """
-        return self._contains_arb(
-            *nuclides, bool_func=all, threshold=threshold, strict=strict
-        )
+        pass
 
     def _contains_arb(
         self,
@@ -185,30 +181,7 @@ class Materials(NumberedDataObjectCollection):
         threshold: float = 0.0,
         strict: bool = False,
     ) -> Generator[Material]:
-        nuclide_finders = []
-        for nuclide in nuclides:
-            nuclide_finders.append(Material._promote_nuclide(nuclide, strict))
-
-        def sort_by_type(nuclide):
-            type_map = {
-                montepy.data_inputs.element.Element: 0,
-                montepy.Nucleus: 1,
-                montepy.data_inputs.nuclide.Nuclide: 2,
-            }
-            return type_map[type(nuclide)]
-
-        # optimize by most hashable and fail fast
-        nuclide_finders = sorted(nuclide_finders, key=sort_by_type)
-        for material in self:
-            if material._contains_arb(
-                *nuclide_finders,
-                bool_func=bool_func,
-                threshold=threshold,
-                strict=strict,
-            ):
-                # maybe? Maybe not?
-                # should Materials act like a set?
-                yield material
+        pass
 
     @property
     def default_libraries(self) -> dict[montepy.LibraryType, montepy.Library]:
@@ -237,13 +210,7 @@ class Materials(NumberedDataObjectCollection):
         dict[LibraryType, Library]
             the default libraries in use
         """
-        try:
-            return self[0].default_libraries
-        except KeyError:
-            default = Material()
-            default.number = 0
-            self.append(default)
-            return self.default_libraries
+        pass
 
     def mix(
         self,
@@ -318,54 +285,4 @@ class Materials(NumberedDataObjectCollection):
             not all the materials are of the same fraction type, or if a
             negative starting_number or step are given.
         """
-        if not isinstance(materials, list):
-            raise TypeError(f"materials must be a list. {materials} given.")
-        if len(materials) == 0:
-            raise ValueError(f"materials must be non-empty. {materials} given.")
-        for mat in materials:
-            if not isinstance(mat, Material):
-                raise TypeError(
-                    f"material in materials is not of type Material. {mat} given."
-                )
-            if mat.is_atom_fraction != materials[0].is_atom_fraction:
-                raise ValueError(
-                    f"All materials must have the same is_atom_fraction value. {mat} is the odd one out."
-                )
-        if not isinstance(fractions, list):
-            raise TypeError(f"fractions must be a list. {fractions} given.")
-        for frac in fractions:
-            if not isinstance(frac, Real):
-                raise TypeError(f"fraction in fractions must be a float. {frac} given.")
-            if frac < 0.0:
-                raise ValueError(f"Fraction cannot be negative. {frac} given.")
-        if len(fractions) != len(materials):
-            raise ValueError(
-                f"Length of materials and fractions don't match. The lengths are, materials: {len(materials)}, fractions: {len(fractions)}"
-            )
-        if not isinstance(starting_number, (Integral, type(None))):
-            raise TypeError(
-                f"starting_number must be an int. {starting_number} of type {type(starting_number)} given."
-            )
-        if starting_number is not None and starting_number <= 0:
-            raise ValueError(
-                f"starting_number must be positive. {starting_number} given."
-            )
-        if not isinstance(step, (Integral, type(None))):
-            raise TypeError(f"step must be an int. {step} of type {type(step)} given.")
-        if step is not None and step <= 0:
-            raise ValueError(f"step must be positive. {step} given.")
-        ret = Material()
-        if starting_number is None:
-            starting_number = self.starting_number
-        if step is None:
-            step = self.step
-        ret.number = self.request_number(starting_number, step)
-        ret.is_atom_fraction = materials[0].is_atom_fraction
-        new_mats = copy.deepcopy(materials)
-        for mat, fraction in zip(new_mats, fractions):
-            mat.normalize()
-            for nuclide, frac in mat._components:
-                frac = copy.deepcopy(frac)
-                frac.value *= fraction
-                ret._components.append((nuclide, frac))
-        return ret
+        pass

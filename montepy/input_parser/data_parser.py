@@ -41,17 +41,7 @@ class DataParser(MCNP_Parser):
         "padding classifier_phrase MODIFIER padding",
     )
     def introduction(self, p):
-        ret = {}
-        if isinstance(p[0], syntax_node.PaddingNode):
-            ret["start_pad"] = p[0]
-        else:
-            ret["start_pad"] = syntax_node.PaddingNode()
-        ret["classifier"] = p.classifier_phrase
-        if hasattr(p, "MODIFIER"):
-            ret["keyword"] = syntax_node.ValueNode(p.MODIFIER, str, padding=p[-1])
-        else:
-            ret["keyword"] = syntax_node.ValueNode(None, str, padding=None)
-        return syntax_node.SyntaxNode("data intro", ret)
+        pass
 
     @_(
         "number_sequence",
@@ -61,42 +51,31 @@ class DataParser(MCNP_Parser):
         "kitchen_sink",
     )
     def data(self, p):
-        return p[0]
+        pass
 
     @_("zaid_phrase number_phrase")
     def isotope_fraction(self, p):
-        return p
+        pass
 
     @_("isotope_fraction", "isotope_fractions isotope_fraction")
     def isotope_fractions(self, p):
-        if hasattr(p, "isotope_fractions"):
-            fractions = p.isotope_fractions
-        else:
-            fractions = syntax_node.MaterialsNode("isotope list")
-        fractions.append_nuclide(p.isotope_fraction)
-        return fractions
+        pass
 
     @_("ZAID", "ZAID padding")
     def zaid_phrase(self, p):
-        return self._flush_phrase(p, str)
+        pass
 
     @_("particle_phrase", "particle_sequence particle_phrase")
     def particle_sequence(self, p):
-        if len(p) == 1:
-            sequence = syntax_node.ListNode("particle sequence")
-            sequence.append(p[0], True)
-        else:
-            sequence = p[0]
-            sequence.append(p[1], True)
-        return sequence
+        pass
 
     @_("PARTICLE", "SURFACE_TYPE", "PARTICLE_SPECIAL")
     def particle_text(self, p):
-        return p[0]
+        pass
 
     @_("particle_text padding", "particle_text")
     def particle_phrase(self, p):
-        return self._flush_phrase(p, str)
+        pass
 
     # Manually specifying because more levels break SLY. Might be hitting some hard coded limit.
     @_(
@@ -106,40 +85,23 @@ class DataParser(MCNP_Parser):
         "NUM_MULTIPLY padding",
     )
     def text_phrase(self, p):
-        self._flush_phrase(p, str)
+        pass
 
     @_("text_phrase", "text_sequence text_phrase")
     def text_sequence(self, p):
-        if len(p) == 1:
-            sequence = syntax_node.ListNode("text sequence")
-            sequence.append(p[0], True)
-        else:
-            sequence = p[0]
-            sequence.append(p[1], True)
-        return sequence
+        pass
 
     @_("kitchen_junk", "kitchen_sink kitchen_junk")
     def kitchen_sink(self, p):
-        sequence = p[0]
-        if len(p) != 1:
-            for node in p[1].nodes:
-                sequence.append(node, True)
-        return sequence
+        pass
 
     @_("number_sequence", "text_sequence", "particle_sequence")
     def kitchen_junk(self, p):
-        return p[0]
+        pass
 
     @_("classifier param_seperator NUMBER text_phrase")
     def parameter(self, p):
-        return syntax_node.SyntaxNode(
-            p.classifier.prefix.value,
-            {
-                "classifier": p.classifier,
-                "seperator": p.param_seperator,
-                "data": syntax_node.ValueNode(p.NUMBER + p.text_phrase, str),
-            },
-        )
+        pass
 
 
 class ClassifierParser(DataParser):
@@ -155,13 +117,7 @@ class ClassifierParser(DataParser):
 
     @_("classifier", "padding classifier")
     def data_classifier(self, p):
-        if hasattr(p, "padding"):
-            padding = p.padding
-        else:
-            padding = syntax_node.PaddingNode(None)
-        return syntax_node.SyntaxNode(
-            "data input classifier", {"start_pad": padding, "classifier": p.classifier}
-        )
+        pass
 
 
 class ParamOnlyDataParser(DataParser):
@@ -184,26 +140,14 @@ class ParamOnlyDataParser(DataParser):
         "param_introduction spec_parameters",
     )
     def param_data_input(self, p):
-        ret = {}
-        for key, node in p.param_introduction.nodes.items():
-            ret[key] = node
-        if hasattr(p, "spec_parameters"):
-            ret["parameters"] = p.spec_parameters
-        return syntax_node.SyntaxNode("data", ret)
+        pass
 
     @_(
         "classifier_phrase",
         "padding classifier_phrase",
     )
     def param_introduction(self, p):
-        ret = {}
-        if isinstance(p[0], syntax_node.PaddingNode):
-            ret["start_pad"] = p[0]
-        else:
-            ret["start_pad"] = syntax_node.PaddingNode()
-        ret["classifier"] = p.classifier_phrase
-        ret["keyword"] = syntax_node.ValueNode(None, str, padding=None)
-        return syntax_node.SyntaxNode("data intro", ret)
+        pass
 
     @_("spec_parameter", "spec_parameters spec_parameter")
     def spec_parameters(self, p):
@@ -214,31 +158,17 @@ class ParamOnlyDataParser(DataParser):
         ParametersNode
             all parameters
         """
-        if len(p) == 1:
-            params = syntax_node.ParametersNode()
-            param = p[0]
-        else:
-            params = p[0]
-            param = p[1]
-        params.append(param)
-        return params
+        pass
 
     @_("spec_classifier param_seperator data")
     def spec_parameter(self, p):
-        return syntax_node.SyntaxNode(
-            p.spec_classifier.prefix.value,
-            {
-                "classifier": p.spec_classifier,
-                "seperator": p.param_seperator,
-                "data": p.data,
-            },
-        )
+        pass
 
     @_(
         "KEYWORD",
     )
     def spec_data_prefix(self, p):
-        return syntax_node.ValueNode(p[0], str)
+        pass
 
     @_(
         "modifier spec_data_prefix",
@@ -256,17 +186,4 @@ class ParamOnlyDataParser(DataParser):
         -------
         montepy.input_parser.syntax_node.ClassifierNode
         """
-        if hasattr(p, "spec_classifier"):
-            classifier = p.spec_classifier
-        else:
-            classifier = syntax_node.ClassifierNode()
-
-        if hasattr(p, "modifier"):
-            classifier.modifier = syntax_node.ValueNode(p.modifier, str)
-        if hasattr(p, "spec_data_prefix"):
-            classifier.prefix = p.spec_data_prefix
-        if hasattr(p, "NUMBER"):
-            classifier.number = syntax_node.ValueNode(p.NUMBER, int)
-        if hasattr(p, "particle_type"):
-            classifier.particles = p.particle_type
-        return classifier
+        pass

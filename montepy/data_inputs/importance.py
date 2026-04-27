@@ -100,28 +100,7 @@ class Importance(CellModifierInput):
                 self._real_tree[particle] = copy.deepcopy(self._tree)
 
     def _generate_default_cell_tree(self, particle=None):
-        classifier = syntax_node.ClassifierNode()
-        classifier.prefix = self._generate_default_node(
-            str, self._class_prefix().upper(), None
-        )
-        if particle is None:
-            particles = syntax_node.ParticleNode("imp particle", "n")
-            particle = Particle.NEUTRON
-        else:
-            particles = syntax_node.ParticleNode("imp particle", particle.value.lower())
-        classifier.particles = particles
-        list_node = syntax_node.ListNode("imp data")
-        list_node.append(self._generate_default_node(float, self._DEFAULT_IMP))
-        tree = syntax_node.SyntaxNode(
-            "Importance",
-            {
-                "classifier": classifier,
-                "seperator": self._generate_default_node(str, "=", padding=None),
-                "data": list_node,
-            },
-        )
-        self._tree = tree
-        self._particle_importances[particle] = tree
+        pass
 
     @property
     def _tree_value(self, particle):
@@ -133,11 +112,11 @@ class Importance(CellModifierInput):
 
     @staticmethod
     def _has_number():
-        return False
+        pass
 
     @staticmethod
     def _has_classifier():
-        return 2
+        pass
 
     def keys(self) -> collections.abc.Generator[Particle, None, None]:
         """
@@ -167,18 +146,7 @@ class Importance(CellModifierInput):
 
     @property
     def has_information(self):
-        has_info = []
-        for part in self:
-            has_info.append(
-                self._explicitly_set
-                or not math.isclose(
-                    self[part], self._DEFAULT_IMP, rel_tol=rel_tol, abs_tol=abs_tol
-                )
-            )
-        if any(has_info):
-            return True
-        if self.in_cell_block:
-            return self.set_in_cell_block
+        pass
 
     def merge(self, other):
         if not isinstance(other, type(self)):
@@ -278,60 +246,7 @@ class Importance(CellModifierInput):
                     data.nodes.append(value)
 
     def _format_tree(self):
-        def ensure_has_end_space(ret, strip_new_lines=False):
-            if strip_new_lines:
-                ret = ret.rstrip("\n")
-            if ret and ret[-1] != " ":
-                # remove new lines that exist
-                return ret.rstrip() + " "
-            return ret
-
-        if self.in_cell_block:
-            particles_printed = set()
-            ret = ""
-            for particle in self:
-                if particle in particles_printed or (
-                    self._problem and particle not in self._problem.mode
-                ):
-                    continue
-                other_particles = self._particle_importances[particle][
-                    "classifier"
-                ].particles
-                to_remove = set()
-                for other_part in other_particles:
-                    if other_part != particle:
-                        if math.isclose(
-                            self[particle],
-                            self[other_part],
-                            rel_tol=rel_tol,
-                            abs_tol=abs_tol,
-                        ):
-                            particles_printed.add(other_part)
-                        else:
-                            to_remove.add(other_part)
-                for removee in to_remove:
-                    other_particles.remove(removee)
-                ret = ensure_has_end_space(ret)
-                ret += self._particle_importances[particle].format()
-                particles_printed.add(particle)
-            # catch default values
-            if self._problem:
-                missed_defaults = self._problem.mode.particles - particles_printed
-                for particle in missed_defaults:
-                    # trigger adding syntax tree
-                    self[particle] = self._DEFAULT_IMP
-                    ret = ensure_has_end_space(ret, strip_new_lines=True)
-                    ret += self._particle_importances[particle].format()
-            return ret
-        else:
-            printed_parts = set()
-            ret = []
-            for particle, tree in self._real_tree.items():
-                if particle in printed_parts:
-                    continue
-                printed_parts |= tree["classifier"].particles.particles
-                ret.append(tree.format())
-            return "\n".join(ret)
+        pass
 
     @property
     def all(self):
@@ -347,112 +262,27 @@ class Importance(CellModifierInput):
         None
             None
         """
-        return None
+        pass
 
     @all.setter
     def all(self, value):
-        if not isinstance(value, numbers.Number):
-            raise TypeError("All importance must be a float")
-        value = float(value)
-        if value < 0.0:
-            raise ValueError("Importance must be ≥ 0.0")
-        self._explicitly_set = True
-        if self._problem:
-            for particle in self._problem.mode:
-                self._particle_importances[particle]["data"][0].value = value
-        else:
-            for particle in montepy.Particle:
-                self[particle] = value
+        pass
 
     def _clear_data(self):
         if not self.in_cell_block:
             self._particle_importances = {}
 
     def _check_particle_in_problem(self, particle_type):
-        if self._problem:
-            if particle_type not in self._problem.mode:
-                warnings.warn(
-                    f"Particle type: {particle_type} not included in problem mode.",
-                    ParticleTypeNotInProblem,
-                )
+        pass
 
     def _collect_new_values(self):
-        new_vals = collections.defaultdict(list)
-        particle_pairings = collections.defaultdict(set)
-        for particle in self._problem.mode.particles:
-            for cell in self._problem.cells:
-                try:
-                    tree = cell.importance._particle_importances[particle]
-                except KeyError:
-                    raise NotImplementedError(
-                        f"Importance data not available for cell {cell.number} for particle: "
-                        f"{particle}, though it is in the problem, and default importance logic "
-                        "is not yet implemented in MontePy."
-                    )
-                new_vals[particle].append(tree["data"][0])
-                if len(particle_pairings[particle]) == 0:
-                    particle_pairings[particle] = tree["classifier"].particles.particles
-                else:
-                    particle_pairings[particle] &= tree[
-                        "classifier"
-                    ].particles.particles
-        return self._try_combine_values(new_vals, particle_pairings)
+        pass
 
     def _update_values(self, in_middle=False):
-        if self.in_cell_block:
-            self._update_cell_values()
-            length = len(self._particle_importances)
-            for i, tree in enumerate(self._particle_importances.values()):
-                if i < length - 1:
-                    edge = tree["data"][-1]
-                    if isinstance(edge, syntax_node.ValueNode) and edge.padding is None:
-                        edge.padding = syntax_node.PaddingNode(" ")
-        else:
-            new_vals = self._collect_new_values()
-            for part_set, data in new_vals.items():
-                for particle in part_set:
-                    if particle not in self._real_tree:
-                        tree = _generate_default_data_tree(particle)
-                        self._real_tree[particle] = tree
-                        padding = tree["classifier"].padding
-                        tree.nodes["classifier"] = copy.deepcopy(
-                            next(
-                                iter(self._problem.cells)
-                            ).importance._particle_importances[particle]["classifier"]
-                        )
-                        tree["classifier"].padding = padding
-                    tree = self._real_tree[particle]
-                    tree["classifier"].particles.particles = set(part_set)
-                    tree["data"].update_with_new_values(data)
+        pass
 
     def _try_combine_values(self, new_vals, particle_pairings):
-        covered_parts = set()
-        ret = {}
-        for particle, pairings in particle_pairings.items():
-            if particle in covered_parts:
-                continue
-            gold = new_vals[particle]
-            matching_parts = {particle}
-            covered_parts.add(particle)
-            for test_part in pairings:
-                if test_part == particle or test_part in covered_parts:
-                    continue
-                test_vals = new_vals[test_part]
-                matches = True
-                for gold_val, test_val in zip(gold, test_vals):
-                    if not math.isclose(
-                        gold_val.value,
-                        test_val.value,
-                        rel_tol=rel_tol,
-                        abs_tol=abs_tol,
-                    ):
-                        matches = False
-                        break
-                if matches:
-                    matching_parts.add(test_part)
-                    covered_parts.add(test_part)
-            ret[frozenset(matching_parts)] = gold
-        return ret
+        pass
 
     def _update_cell_values(self):
         pass
@@ -469,9 +299,7 @@ class Importance(CellModifierInput):
             the trailing ``c`` style comments and intermixed padding
             (e.g., new lines)
         """
-        last_tree = list(self._real_tree.values())[-1]
-        if last_tree:
-            return last_tree.get_trailing_comment()
+        pass
 
     def _delete_trailing_comment(self):
         for part, tree in reversed(self._real_tree.items()):
@@ -529,13 +357,11 @@ class Importance(CellModifierInput):
 
     @property
     def _explicitly_set(self):
-        return self.__explicitly_set
+        pass
 
     @_explicitly_set.setter
     def _explicitly_set(self, value):
-        if value and self._problem:
-            self._problem.print_in_data_block._set_all_or_none(self._class_prefix())
-        self.__explicitly_set = value
+        pass
 
     def link_to_problem(self, problem):
         super().link_to_problem(problem)
@@ -544,43 +370,26 @@ class Importance(CellModifierInput):
 
 
 def _generate_default_data_tree(particle):
-    list_node = syntax_node.ListNode("number sequence")
-    list_node.append(syntax_node.ValueNode(None, float))
-    classifier = syntax_node.ClassifierNode()
-    classifier.prefix = syntax_node.ValueNode("IMP", str)
-    classifier.padding = syntax_node.PaddingNode(" ")
-    classifier.particles = syntax_node.ParticleNode(
-        "IMP_particles", f":{particle.value}"
-    )
-    classifier.particles.particles = {particle}
-    return syntax_node.SyntaxNode(
-        "IMP",
-        {
-            "start_pad": syntax_node.PaddingNode(),
-            "classifier": classifier,
-            "keyword": syntax_node.ValueNode(None, str, None),
-            "data": list_node,
-        },
-    )
+    pass
 
 
 def __create_importance_getter(particle_type):
     def closure(obj):
-        return obj[particle_type]
+        pass
 
     return closure
 
 
 def __create_importance_setter(particle_type):
     def closure(obj, value):
-        obj[particle_type] = value
+        pass
 
     return closure
 
 
 def __create_importance_deleter(particle_type):
     def closure(obj):
-        del obj[particle_type]
+        pass
 
     return closure
 

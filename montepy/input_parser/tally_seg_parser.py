@@ -18,11 +18,7 @@ class TallySegmentParser(DataParser):
 
     @_("introduction tally_specification")
     def tally(self, p):
-        ret = {}
-        for key, node in p.introduction.nodes.items():
-            ret[key] = node
-        ret["tally"] = p.tally_specification
-        return syntax_node.SyntaxNode("data", ret)
+        pass
 
     @_(
         "tally_numbers",
@@ -30,14 +26,7 @@ class TallySegmentParser(DataParser):
         "tally_numbers end_phrase end_phrase",
     )
     def tally_specification(self, p):
-        if hasattr(p, "end_phrase"):
-            text = p.end_phrase
-        else:
-            text = syntax_node.ValueNode(None, str)
-
-        return syntax_node.SyntaxNode(
-            "tally list", {"tally": p.tally_numbers, "end": text}
-        )
+        pass
 
     @_("PARTICLE", "PARTICLE padding", "TEXT", "TEXT padding")
     def end_phrase(self, p):
@@ -48,7 +37,7 @@ class TallySegmentParser(DataParser):
         ValueNode
             a float ValueNode
         """
-        return self._flush_phrase(p, str)
+        pass
 
     @_(
         "tally_numbers tally_numbers",
@@ -56,15 +45,4 @@ class TallySegmentParser(DataParser):
         "tally_numbers padding",
     )
     def tally_numbers(self, p):
-        if hasattr(p, "tally_numbers"):
-            ret = p.tally_numbers
-            ret.nodes["right"] += p.padding
-            return ret
-        if hasattr(p, "tally_numbers1"):
-            return syntax_node.SyntaxNode("tally tree", {"left": p[0], "right": p[1]})
-        else:
-            left = syntax_node.PaddingNode(None)
-            right = syntax_node.PaddingNode(None)
-            return syntax_node.SyntaxNode(
-                "tally set", {"left": left, "tally": p[0], "right": right}
-            )
+        pass

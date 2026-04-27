@@ -57,22 +57,7 @@ class LatticeInput(CellModifierInput):
                     )
 
     def _generate_default_cell_tree(self):
-        list_node = syntax_node.ListNode("number sequence")
-        data = self._generate_default_node(int, None)
-        data.convert_to_enum(LatticeType, True, int)
-        list_node.append(data)
-        classifier = syntax_node.ClassifierNode()
-        classifier.prefix = self._generate_default_node(
-            str, self._class_prefix().upper(), None
-        )
-        self._tree = syntax_node.SyntaxNode(
-            "lattice",
-            {
-                "classifier": classifier,
-                "param_seperator": self._generate_default_node(str, "=", None),
-                "data": list_node,
-            },
-        )
+        pass
 
     @staticmethod
     def _class_prefix():
@@ -80,16 +65,15 @@ class LatticeInput(CellModifierInput):
 
     @staticmethod
     def _has_number():
-        return False
+        pass
 
     @staticmethod
     def _has_classifier():
-        return 0
+        pass
 
     @property
     def has_information(self):
-        if self.in_cell_block:
-            return self.lattice is not None
+        pass
 
     @make_prop_val_node(
         "_lattice", (LatticeType, int, type(None)), LatticeType, deletable=True
@@ -105,7 +89,7 @@ class LatticeInput(CellModifierInput):
 
     @property
     def _tree_value(self):
-        return self._lattice
+        pass
 
     def push_to_cells(self):
         if self._problem and not self.in_cell_block:

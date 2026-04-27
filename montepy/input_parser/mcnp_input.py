@@ -57,7 +57,7 @@ class Jump:
         -------
         str
         """
-        return "Jump"
+        pass
 
     def upper(self):
         """Jump.
@@ -94,11 +94,11 @@ class ParsingNode(ABC):
         -------
         list
         """
-        return self._input_lines
+        pass
 
     @property
     def input_text(self):
-        return "\n".join(self.input_lines) + "\n"
+        pass
 
     @abstractmethod
     def format_for_mcnp_input(self, mcnp_version):
@@ -206,31 +206,7 @@ class Input(ParsingNode):
         collections.abc.Generator
             a generator of tokens.
         """
-        if self.block_type == BlockType.CELL:
-            lexer = CellLexer()
-        elif self.block_type == BlockType.SURFACE:
-            lexer = SurfaceLexer()
-        else:
-            lexer = DataLexer()
-        self._lexer = lexer
-        # hacky way to capture final new line and remove it after lexing.
-        generator = lexer.tokenize(self.input_text)
-        token = None
-        next_token = None
-        try:
-            token = next(generator)
-            while True:
-                if next_token:
-                    token = next_token
-                next_token = next(generator)
-                yield token
-        except StopIteration:
-            if not token:
-                return
-            token.value = token.value.rstrip("\n")
-            if token.value:
-                yield token
-        self._lexer = None
+        pass
 
     @make_prop_pointer("_lexer")
     def lexer(self):
@@ -274,17 +250,7 @@ class ReadInput(Input):
 
     @staticmethod
     def is_read_input(input_lines):
-        first_non_comment = ""
-        for line in input_lines:
-            if not is_comment(line):
-                first_non_comment = line
-                break
-        words = first_non_comment.split()
-        if len(words) > 0:
-            first_word = words[0].lower()
-            return first_word == "read"
-        # this is a fall through catch that only happens for a blank input
-        return False  # pragma: no cover
+        pass
 
     @property
     def file_name(self):
@@ -294,7 +260,7 @@ class ReadInput(Input):
         -------
         str
         """
-        return self._parameters["file"]["data"].value
+        pass
 
     def __str__(self):
         return f"READ INPUT: Block_Type: {self.block_type}"
@@ -349,18 +315,10 @@ class Message(ParsingNode):
         -------
         list
         """
-        return self._lines
+        pass
 
     def format_for_mcnp_input(self, mcnp_version):
-        ret = []
-        line_length = get_max_line_length(mcnp_version)
-        for i, line in enumerate(self.lines):
-            if i == 0:
-                ret.append("MESSAGE: " + line[0 : line_length - 10])
-            else:
-                ret.append(line[0 : line_length - 1])
-        ret.append("")
-        return ret
+        pass
 
 
 class Title(ParsingNode):
@@ -396,12 +354,10 @@ class Title(ParsingNode):
         -------
         str
         """
-        return self._title
+        pass
 
     def __str__(self):
         return f"TITLE: {self._title}"
 
     def format_for_mcnp_input(self, mcnp_version):
-        line_length = 0
-        line_length = get_max_line_length(mcnp_version)
-        return [self.title[0 : line_length - 1]]
+        pass

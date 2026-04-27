@@ -100,7 +100,7 @@ class Library(SingletonGroup):
         -------
         str
         """
-        return self._library
+        pass
 
     @property
     def library_type(self) -> LibraryType:
@@ -119,7 +119,7 @@ class Library(SingletonGroup):
         LibraryType
             the type of library this library is.
         """
-        return self._lib_type
+        pass
 
     @property
     def number(self) -> int:
@@ -132,7 +132,7 @@ class Library(SingletonGroup):
         int
             the base number of the library.
         """
-        return self._num
+        pass
 
     @property
     def suffix(self) -> str:
@@ -145,7 +145,7 @@ class Library(SingletonGroup):
         str
             the suffix of the library.
         """
-        return self._suffix
+        pass
 
     def __hash__(self):
         return hash(self._library.upper())
@@ -257,11 +257,7 @@ class Nucleus(SingletonGroup):
         -------
         int
         """
-        meta_adder = 300 + 100 * self.meta_state if self.is_metastable else 0
-        temp = self.Z * _ZAID_A_ADDER + self.A + meta_adder
-        if temp in Nuclide._STUPID_ZAID_SWAP:
-            return Nuclide._STUPID_ZAID_SWAP[temp]
-        return temp
+        pass
 
     @property
     def Z(self) -> int:
@@ -272,7 +268,7 @@ class Nucleus(SingletonGroup):
         int
             the atomic number.
         """
-        return self._element.Z
+        pass
 
     @make_prop_pointer("_A")
     def A(self) -> int:
@@ -305,7 +301,7 @@ class Nucleus(SingletonGroup):
         bool
             boolean of if this is metastable.
         """
-        return bool(self._meta_state)
+        pass
 
     @make_prop_pointer("_meta_state")
     def meta_state(self) -> int:
@@ -558,13 +554,7 @@ class Nuclide:
 
         * :manual631:`1.2.2`
         """
-        ZAID = str(ZAID)
-        ret = {}
-        if ZAID in cls._STUPID_MAP:
-            stupid_overwrite = cls._STUPID_MAP[ZAID]
-            for key, value in stupid_overwrite.items():
-                ret[key] = value
-        return ret
+        pass
 
     @classmethod
     def _parse_zaid(cls, ZAID) -> dict[str, object]:
@@ -583,48 +573,7 @@ class Nuclide:
             a dictionary with the parsed information, in a way that can
             be loaded into nucleus. Keys are: _element, _A, _meta_state
         """
-
-        def is_probably_an_isotope(Z, A):
-            for lim_Z, lim_A in cls._BOUNDING_CURVE:
-                if Z <= lim_Z:
-                    if A <= lim_A:
-                        return True
-                    else:
-                        return False
-                else:
-                    continue
-            # if you are above Og it's probably legit.
-            # to reach this state requires new elements to be discovered.
-            return True  # pragma: no cover
-
-        ret = {}
-        Z = int(ZAID / _ZAID_A_ADDER)
-        ret["_element"] = Element(Z)
-        ret["_A"] = 0
-        ret["_meta_state"] = 0
-        A = int(ZAID % _ZAID_A_ADDER)
-        ret["_A"] = A
-        if not is_probably_an_isotope(Z, A):
-            true_A = A - 300
-            # only m1,2,3,4 allowed
-            found = False
-            for i in range(1, 5):
-                true_A -= 100
-                # assumes that can only vary 40% from A = 2Z
-                if is_probably_an_isotope(Z, true_A):
-                    found = True
-                    break
-            if found:
-                ret["_meta_state"] = i
-                ret["_A"] = true_A
-            else:
-                raise ValueError(
-                    f"ZAID: {ZAID} cannot be parsed as a valid metastable isomer. "
-                    "Only isomeric state 0 - 4 are allowed"
-                )
-
-        ret.update(cls._handle_stupid_legacy_stupidity(ZAID))
-        return ret
+        pass
 
     @property
     def ZAID(self) -> int:
@@ -634,8 +583,7 @@ class Nuclide:
         -------
         int
         """
-        # if this is made mutable this cannot be user provided, but must be calculated.
-        return self._nucleus.ZAID
+        pass
 
     @property
     def Z(self) -> int:
@@ -646,7 +594,7 @@ class Nuclide:
         int
             the atomic number.
         """
-        return self._nucleus.Z
+        pass
 
     @property
     def A(self) -> int:
@@ -657,7 +605,7 @@ class Nuclide:
         int
             the isotope's mass.
         """
-        return self._nucleus.A
+        pass
 
     @property
     def element(self) -> Element:
@@ -668,7 +616,7 @@ class Nuclide:
         Element
             The element for this isotope.
         """
-        return self._nucleus.element
+        pass
 
     @make_prop_pointer("_nucleus")
     def nucleus(self) -> Nucleus:
@@ -689,7 +637,7 @@ class Nuclide:
         bool
             boolean of if this is metastable.
         """
-        return self._nucleus.is_metastable
+        pass
 
     @property
     def meta_state(self) -> int:
@@ -705,7 +653,7 @@ class Nuclide:
             the metastable isomeric state of this "isotope" in the range
             [0,4]l
         """
-        return self._nucleus.meta_state
+        pass
 
     @make_prop_pointer("_library", (str, Library), Library)
     def library(self) -> Library:
@@ -727,7 +675,7 @@ class Nuclide:
         str
             a string that can be used in MCNP
         """
-        return f"{self.ZAID}.{self.library}" if str(self.library) else str(self.ZAID)
+        pass
 
     def nuclide_str(self) -> str:
         """Creates a human readable version of this nuclide excluding the data library.
@@ -738,9 +686,7 @@ class Nuclide:
         -------
         str
         """
-        meta_suffix = f"m{self.meta_state}" if self.is_metastable else ""
-        suffix = f".{self._library}" if str(self._library) else ""
-        return f"{self.element.symbol}-{self.A}{meta_suffix}{suffix}"
+        pass
 
     def get_base_zaid(self) -> int:
         """Get the ZAID identifier of the base isotope this is an isomer of.
@@ -752,7 +698,7 @@ class Nuclide:
         int
             the mcnp ZAID of the ground state of this isotope.
         """
-        return self.Z * _ZAID_A_ADDER + self.A
+        pass
 
     @classmethod
     def _parse_fancy_name(cls, identifier):
@@ -768,52 +714,7 @@ class Nuclide:
         tuple
             a tuple of element, a, isomer, library
         """
-        if isinstance(identifier, (Nucleus, Nuclide)):
-            if isinstance(identifier, Nuclide):
-                lib = identifier.library
-            else:
-                lib = ""
-            return (identifier.element, identifier.A, identifier.meta_state, str(lib))
-        if isinstance(identifier, Element):
-            element = identifier
-            return (element, 0, 0, "")
-        A = 0
-        isomer = 0
-        library = ""
-        if isinstance(identifier, Real):
-            if identifier > _ZAID_A_ADDER:
-                parts = Nuclide._parse_zaid(int(identifier))
-                element, A, isomer = (
-                    parts["_element"],
-                    parts["_A"],
-                    parts["_meta_state"],
-                )
-            else:
-                element = Element(int(identifier))
-        elif isinstance(identifier, str):
-            if match := cls._NAME_PARSER.fullmatch(identifier):
-                match = match.groupdict()
-                if match["ZAID"]:
-                    parts = cls._parse_zaid(int(match["ZAID"]))
-                    element, A, isomer = (
-                        parts["_element"],
-                        parts["_A"],
-                        parts["_meta_state"],
-                    )
-                else:
-                    element_name = match["element"]
-                    element = Element.get_by_symbol(element_name.capitalize())
-                    if match["A"]:
-                        A = int(match["A"])
-                if match["meta"]:
-                    extra_isomer = int(match["meta"])
-                    isomer += extra_isomer
-                if match["library"]:
-                    library = match["library"]
-            else:
-                raise ValueError(f"Not a valid nuclide identifier. {identifier} given")
-
-        return (element, A, isomer, library)
+        pass
 
     def __repr__(self):
         return f"{self.__class__.__name__}({repr(self.nuclide_str())})"

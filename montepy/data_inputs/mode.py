@@ -34,11 +34,7 @@ class Mode(DataInputAbstract):
             )
 
     def _parse_and_override_particle_modes(self, particles):
-        self._particles = set()
-        for particle in particles:
-            if not isinstance(particle, str):
-                raise TypeError(f"Mode particle must be a str. {particle} given.")
-            self._particles.add(Particle(particle.upper()))
+        pass
 
     @property
     def particles(self):
@@ -50,7 +46,7 @@ class Mode(DataInputAbstract):
         -------
         set
         """
-        return self._particles.copy()
+        pass
 
     def add(self, particle):
         """Adds the given particle to the problem.
@@ -115,25 +111,7 @@ class Mode(DataInputAbstract):
         ValueError
             if string is not a valid particle shorthand.
         """
-        if not isinstance(particles, (list, set, str)):
-            raise TypeError("particles must be a list, string, or set")
-        if isinstance(particles, (list, set)):
-            is_str = True
-            for particle in particles:
-                if not isinstance(particle, (str, Particle)):
-                    raise TypeError("particle must be a Particle or string")
-                if not isinstance(particle, str):
-                    is_str = False
-        else:
-            particles = particles.split()
-            is_str = True
-        if is_str:
-            self._parse_and_override_particle_modes(particles)
-        else:
-            for particle in particles:
-                if not isinstance(particle, Particle):
-                    raise ValueError("cannot mix particle and string in mode")
-            self._particles = set(particles)
+        pass
 
     def __contains__(self, obj):
         return obj in self._particles
@@ -153,22 +131,11 @@ class Mode(DataInputAbstract):
 
     @staticmethod
     def _has_number():
-        return False
+        pass
 
     @staticmethod
     def _has_classifier():
-        return 0
+        pass
 
     def _update_values(self):
-        old_particles = {}
-        for particle in self._tree["data"]:
-            part = Particle(particle.value.upper())
-            old_particles[part] = particle
-        old_parts = set(old_particles.keys())
-        to_remove = old_parts - self.particles
-        to_add = self.particles - old_parts
-        for removal in to_remove:
-            node = old_particles[removal]
-            self._tree["data"].remove(node)
-        for addition in to_add:
-            self._tree["data"].append(self._generate_default_node(str, addition.value))
+        pass

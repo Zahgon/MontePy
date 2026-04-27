@@ -34,7 +34,7 @@ class Universe(Numbered_MCNP_Object):
 
         class Parser:
             def parse(self, token_gen, input):
-                return syntax_node.SyntaxNode("fake universe", {})
+                pass
 
         super().__init__(Input(["U"], BlockType.DATA), Parser(), number)
 
@@ -47,10 +47,7 @@ class Universe(Numbered_MCNP_Object):
         Generator
             a generator returning every cell in this universe.
         """
-        if self._problem:
-            for cell in self._problem.cells:
-                if cell.universe == self:
-                    yield cell
+        pass
 
     @property
     def filled_cells(self) -> Generator[montepy.Cell, None, None]:
@@ -61,17 +58,7 @@ class Universe(Numbered_MCNP_Object):
         Generator[Cell]
             an iterator of the Cell objects which use this universe as their fill.
         """
-        if not self._problem:
-            yield from []
-            return
-
-        for cell in self._problem.cells:
-            if cell.fill:
-                if cell.fill.universes is not None:
-                    if np.any(cell.fill.universes.flatten() == self):
-                        yield cell
-                elif cell.fill.universe == self:
-                    yield cell
+        pass
 
     def claim(self, cells):
         """Take the given cells and move them into this universe, and out of their original universe.
@@ -88,20 +75,12 @@ class Universe(Numbered_MCNP_Object):
         TypeError
             if bad parameter is given.
         """
-        if not isinstance(cells, (montepy.Cell, list, Cells)):
-            raise TypeError(f"Cells being claimed must be a Cell, list, or Cells")
-        if isinstance(cells, list):
-            cells = Cells(cells)
-        if isinstance(cells, montepy.Cell):
-            cells = Cells([cells])
-
-        for cell in cells:
-            cell.universe = self
+        pass
 
     @property
     def old_number(self):
         """Original universe number from the input file."""
-        return self._number
+        pass
 
     def _update_values(self):
         pass

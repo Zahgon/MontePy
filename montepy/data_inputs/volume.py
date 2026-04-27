@@ -9,8 +9,7 @@ from montepy.utilities import *
 
 
 def _ensure_positive(self, value):
-    if value < 0:
-        raise ValueError(f"Volume must be positive. {value} given.")
+    pass
 
 
 class Volume(CellModifierInput):
@@ -68,20 +67,7 @@ class Volume(CellModifierInput):
                     self._volume.append(node)
 
     def _generate_default_cell_tree(self):
-        list_node = syntax_node.ListNode("number sequence")
-        list_node.append(self._generate_default_node(float, None))
-        classifier = syntax_node.ClassifierNode()
-        classifier.prefix = self._generate_default_node(
-            str, self._class_prefix().upper(), None
-        )
-        self._tree = syntax_node.SyntaxNode(
-            "volume",
-            {
-                "classifier": classifier,
-                "param_seperator": self._generate_default_node(str, "=", None),
-                "data": list_node,
-            },
-        )
+        pass
 
     @staticmethod
     def _class_prefix():
@@ -89,11 +75,11 @@ class Volume(CellModifierInput):
 
     @staticmethod
     def _has_number():
-        return False
+        pass
 
     @staticmethod
     def _has_classifier():
-        return 0
+        pass
 
     @make_prop_val_node(
         "_volume",
@@ -116,8 +102,7 @@ class Volume(CellModifierInput):
 
     @property
     def _tree_value(self):
-        if self.in_cell_block:
-            return self._volume
+        pass
 
     @property
     def is_mcnp_calculated(self):
@@ -134,20 +119,15 @@ class Volume(CellModifierInput):
             True iff MCNP will try to calculate the volume for this
             cell.
         """
-        if self._problem and self.in_cell_block:
-            if not self._problem.cells._volume.is_mcnp_calculated:
-                return False
-        return self._calc_by_mcnp
+        pass
 
     @is_mcnp_calculated.setter
     def is_mcnp_calculated(self, value):
-        if not self.in_cell_block:
-            self._calc_by_mcnp = value
+        pass
 
     @property
     def has_information(self):
-        if self.in_cell_block:
-            return self.set
+        pass
 
     @property
     def set(self) -> bool:
@@ -158,7 +138,7 @@ class Volume(CellModifierInput):
         bool
             true if the volume is manually set.
         """
-        return self.volume is not None
+        pass
 
     def merge(self, other):
         raise MalformedInputError(
@@ -192,22 +172,7 @@ class Volume(CellModifierInput):
         return ret
 
     def _update_values(self):
-        if self.in_cell_block:
-            self._update_cell_values()
-        else:
-            keyword = self._tree["keyword"]
-            if not self.is_mcnp_calculated and (
-                keyword.value is None or keyword.value.lower() != "no"
-            ):
-                keyword.value = "NO"
-                if keyword.padding is None or len(keyword.padding) == 0:
-                    keyword.padding = syntax_node.PaddingNode(" ")
-            elif self.is_mcnp_calculated:
-                keyword.value = None
-            new_vals = self._collect_new_values()
-            self.data.update_with_new_values(new_vals)
+        pass
 
     def _update_cell_values(self):
-        if self._tree["data"][0] is not self._volume:
-            self._tree["data"].nodes.pop()
-            self._tree["data"].append(self._volume)
+        pass

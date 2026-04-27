@@ -147,22 +147,7 @@ class HalfSpace:
         HalfSpace
             the HalfSpace properly representing the input geometry.
         """
-        if not isinstance(node, GeometryTree):
-            raise TypeError("Node must be a GeoemtryTree.")
-        sides = []
-        for side in (node.left, node.right):
-            if side is None:
-                continue
-            if isinstance(side, ValueNode):
-                is_cell = node.operator == Operator.COMPLEMENT
-                sides.append(UnitHalfSpace.parse_input_node(side, is_cell))
-            else:
-                sides.append(HalfSpace.parse_input_node(side))
-        if node.operator == Operator._SHIFT and isinstance(sides[0], UnitHalfSpace):
-            return sides[0]
-        if len(sides) == 1:
-            sides.append(None)
-        return HalfSpace(sides[0], node.operator, sides[1], node)
+        pass
 
     def update_pointers(self, cells, surfaces, cell):
         """Update pointers, and link this object to other objects in the problem.
@@ -195,23 +180,7 @@ class HalfSpace:
         other : HalfSpace
             the other HalfSpace to work with.
         """
-        if self._cell is None:
-            return
-        cells, surfaces = other._get_leaf_objects()
-        for container, parent in zip(
-            (cells, surfaces), (self._cell.complements, self._cell.surfaces)
-        ):
-            for item in container:
-                if not isinstance(
-                    item, (montepy.surfaces.surface.Surface, montepy.Cell)
-                ):
-                    raise IllegalState(
-                        f"The geometry was not fully initialized, and cannot be changed. "
-                        f"The offending cell is {self._cell}. "
-                        f"Run cell.update_pointers."
-                    )
-                if item not in parent:
-                    parent.append(item)
+        pass
 
     def remove_duplicate_surfaces(
         self,
@@ -237,15 +206,7 @@ class HalfSpace:
             the old surface. The values are a tuple of the old surface,
             and then the new surface.
         """
-        cells, surfaces = self._get_leaf_objects()
-        new_deleting_dict = {}
-        for num, (dead_obj, new_obj) in deleting_dict.items():
-            if dead_obj in surfaces or dead_obj in cells:
-                new_deleting_dict[num] = (dead_obj, new_obj)
-        if len(new_deleting_dict) > 0:
-            self.left.remove_duplicate_surfaces(new_deleting_dict)
-            if self.right is not None:
-                self.right.remove_duplicate_surfaces(new_deleting_dict)
+        pass
 
     def _get_leaf_objects(self):
         """Get all of the leaf objects for this tree.
@@ -258,61 +219,14 @@ class HalfSpace:
         Tuple
             a Tuple of two sets: cells, and surfaces.
         """
-        cells, surfaces = self.left._get_leaf_objects()
-        if self.right:
-            new_cells, new_surfaces = self.right._get_leaf_objects()
-            cells |= new_cells
-            surfaces |= new_surfaces
-        return cells, surfaces
+        pass
 
     def _update_values(self):
-        self._ensure_has_nodes()
-        self._update_node()
-        if isinstance(self, UnitHalfSpace):
-            return
-        self.left._update_values()
-        if self.right:
-            self.right._update_values()
+        pass
 
     def _ensure_has_nodes(self):
         """Ensures this HalfSpace and its children has the necessary syntax nodes."""
-        self._ensure_has_parens()
-        self.left._ensure_has_nodes()
-        if self.right is not None:
-            self.right._ensure_has_nodes()
-        if self.node is None:
-            if self.operator == Operator.INTERSECTION:
-                operator = " "
-            elif self.operator == Operator.UNION:
-                operator = " : "
-            elif self.operator == Operator.COMPLEMENT:
-                operator = " #"
-            elif self.operator == Operator.GROUP:
-                operator = None
-            operator = PaddingNode(operator)
-            # Update trees
-            if self.operator in {Operator.INTERSECTION, Operator.UNION}:
-                ret = {"left": self.left.node, "operator": operator}
-            elif self.operator == Operator.COMPLEMENT and isinstance(
-                self.left, UnitHalfSpace
-            ):
-                ret = {"operator": operator, "left": self.left.node}
-            else:
-                ret = {
-                    "operator": operator,
-                    "start_pad": PaddingNode("("),
-                    "left": self.left.node,
-                    "end_pad": PaddingNode(")"),
-                }
-            # handle right side of tree
-            if self.right is not None:
-                ret["right"] = self.right.node
-            self._node = GeometryTree(
-                "default geometry", ret, self.operator.value, self.left, self.right
-            )
-        self.node.nodes["left"] = self.left.node
-        if self.right is not None:
-            self.node.nodes["right"] = self.right.node
+        pass
 
     def _ensure_has_parens(self):
         """Ensures that when a parentheses is needed it is added.
@@ -322,80 +236,15 @@ class HalfSpace:
 
         This ignores parentheses needed for complements as its handled in _update_node.
         """
-        if self.operator == Operator.INTERSECTION:
-            if type(self) == type(self.left) and self.left.operator == Operator.UNION:
-                self.left = HalfSpace(self.left, Operator.GROUP)
-            if (
-                self.right is not None
-                and type(self) == type(self.right)
-                and self.right.operator == Operator.UNION
-            ):
-                self.right = HalfSpace(self.right, Operator.GROUP)
+        pass
 
     def _update_node(self):
         """Ensures that the syntax node properly reflects the current HalfSpace structure"""
-        try:
-            operator_node = self.node.nodes["operator"]
-            output = operator_node.format()
-        except KeyError:
-            output = ""
-        if self.operator == Operator.INTERSECTION:
-            if not output.isspace():
-                self.__switch_operator(" ")
-        elif self.operator == Operator.UNION:
-            if ":" not in output:
-                self.__switch_operator(":")
-        elif self.operator == Operator.COMPLEMENT:
-            if "#" not in output:
-                self.__switch_operator("#")
-                # change tree order
-                self._node = GeometryTree(
-                    "default geometry",
-                    {
-                        "operator": self.node.nodes["operator"],
-                        "left": self.node.nodes["left"],
-                    },
-                    self.operator.value,
-                    self.left.node,
-                    None,
-                )
-        elif self.operator == Operator.GROUP:
-            if "start_pad" not in self.node.nodes:
-                self._node = GeometryTree(
-                    "default Geometry",
-                    {
-                        "start_pad": PaddingNode("("),
-                        "left": self.node.nodes["left"],
-                        "end_pad": PaddingNode(")"),
-                    },
-                    self.operator.value,
-                    self.left.node,
-                    None,
-                )
+        pass
 
     def __switch_operator(self, new_symbol):
         """Updates the information about the operator in the syntax tree."""
-        operator_node = self.node.nodes["operator"]
-        operator_node._nodes = [
-            (
-                n.replace("#", " ").replace(":", " ")
-                if not isinstance(n, CommentNode)
-                else n
-            )
-            for n in operator_node.nodes
-        ]
-        if new_symbol == "#":
-            operator_node._nodes[-1] = operator_node.nodes[-1][:-1] + "#"
-        elif new_symbol == ":":
-            output = operator_node.format()
-            midpoint = len(output) // 2
-            total_len = 0
-            for i, node in enumerate(operator_node.nodes):
-                if total_len + len(node) - 1 >= midpoint:
-                    break
-                total_len += len(node)
-            index = midpoint - total_len
-            operator_node._nodes[i] = node[:index] + ":" + node[index + 1 :]
+        pass
 
     def __iand__(self, other):
         if not isinstance(other, HalfSpace):
@@ -542,23 +391,12 @@ class UnitHalfSpace(HalfSpace):
         int, Cell, Surface
             the divider defining this HalfSpace
         """
-        return self._divider
+        pass
 
     # done manually to avoid circular imports
     @divider.setter
     def divider(self, div):
-        if not isinstance(div, (montepy.Cell, montepy.surfaces.surface.Surface)):
-            raise TypeError("Divider must be a Cell or Surface")
-        if self.is_cell != isinstance(div, montepy.Cell):
-            raise TypeError("Divider type must match with is_cell")
-        self._divider = div
-        if self._cell is not None:
-            if self.is_cell:
-                container = self._cell.complements
-            else:
-                container = self._cell.surfaces
-            if div not in container:
-                container.append(div)
+        pass
 
     @make_prop_pointer("_is_cell", bool)
     def is_cell(self):
@@ -596,7 +434,7 @@ class UnitHalfSpace(HalfSpace):
         ValueNode
             The ValueNode that this UnitHalfSpace is tied to.
         """
-        return self._node
+        pass
 
     @make_prop_pointer("_side", bool)
     def side(self):
@@ -612,8 +450,7 @@ class UnitHalfSpace(HalfSpace):
         bool
             the side of the divider for the HalfSpace
         """
-        # make cells always "+"
-        return self.is_cell or self._side
+        pass
 
     @staticmethod
     def parse_input_node(node, is_cell=False):
@@ -631,16 +468,7 @@ class UnitHalfSpace(HalfSpace):
         UnitHalfSpace
             the HalfSpace properly representing the input geometry.
         """
-        if not isinstance(node, ValueNode):
-            raise TypeError(f"Must be called on a ValueNode. {node} given.")
-        if not isinstance(is_cell, bool):
-            raise TypeError("is_cell must be a bool.")
-        node.is_negatable_identifier = True
-        if is_cell:
-            side = True
-        else:
-            side = not node.is_negative
-        return UnitHalfSpace(node.value, side, is_cell, node)
+        pass
 
     def update_pointers(self, cells, surfaces, cell):
         self._cell = cell
@@ -664,46 +492,13 @@ class UnitHalfSpace(HalfSpace):
                 )
 
     def _ensure_has_nodes(self):
-        if self.node is None:
-            if isinstance(self.divider, Integral):
-                num = self.divider
-            else:
-                num = self.divider.number
-            node = ValueNode(None, int, never_pad=True)
-            node.value = num
-            node.is_negatable_identifier = True
-            node.is_negative = not self.side
-            self._node = node
+        pass
 
     def _update_node(self):
-        if isinstance(self.divider, Integral):
-            self._node.value = self.divider
-        else:
-            self._node.value = self.divider.number
-        self._node.is_negative = not self.side
+        pass
 
     def _get_leaf_objects(self):
-        if isinstance(
-            self._divider, (montepy.cell.Cell, montepy.surfaces.surface.Surface)
-        ):
-
-            def cell_cont(div=None):
-                if div:
-                    return montepy.cells.Cells([div])
-                return montepy.cells.Cells()
-
-            def surf_cont(div=None):
-                if div:
-                    return montepy.surface_collection.Surfaces([div])
-                return montepy.surface_collection.Surfaces()
-
-        else:
-            raise IllegalState(
-                f"Geometry cannot be modified while not linked to surfaces. Run Cell.update_pointers"
-            )
-        if self._is_cell:
-            return (cell_cont(self._divider), surf_cont())
-        return (cell_cont(), surf_cont(self._divider))
+        pass
 
     def remove_duplicate_surfaces(
         self,
@@ -729,18 +524,7 @@ class UnitHalfSpace(HalfSpace):
             the old surface. The values are a tuple of the old surface,
             and then the new surface.
         """
-
-        def num(obj):
-            if isinstance(obj, Integral):
-                return obj
-            return obj.number
-
-        if num(self.divider) in deleting_dict:
-            old_obj, new_obj = deleting_dict[num(self.divider)]
-            if isinstance(self.divider, ValueNode) or type(new_obj) == type(
-                self.divider
-            ):
-                self.divider = new_obj
+        pass
 
     def __len__(self):
         return 1

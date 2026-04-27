@@ -86,44 +86,27 @@ class MCNP_Lexer(Lexer):
     @_(r"\$.*")
     def DOLLAR_COMMENT(self, t):
         """A comment starting with a dollar sign."""
-        self.lineno += t.value.count("\n")
-        return t
+        pass
 
     @_(r"C\n", r"C\s.*")
     def COMMENT(self, t):
         """A ``c`` style comment."""
-        self.lineno += t.value.count("\n")
-        start = self.find_column(self.text, t)
-        if start > 5:
-            t.type = "TEXT"
-        return t
+        pass
 
     @_(r"SC\d+.*")
     def SOURCE_COMMENT(self, t):
         """A source comment."""
-        self.lineno += t.value.count("\n")
-        start = self.find_column(self.text, t)
-        if start <= 5:
-            return t
-        else:
-            raise ValueError("Comment not allowed here")
+        pass
 
     @_(r"FC\d+.*")
     def TALLY_COMMENT(self, t):
         """A tally Comment."""
-        self.lineno += t.value.count("\n")
-        start = self.find_column(self.text, t)
-        if start <= 5:
-            return t
-        else:
-            raise ValueError("Comment not allowed here")
+        pass
 
     @_(r"\s+")
     def SPACE(self, t):
         """Any white space."""
-        t.value = t.value.expandtabs(constants.TABSIZE)
-        self.lineno += t.value.count("\n")
-        return t
+        pass
 
     @_(r"\d{4,6}\.(\d{2}[a-z]|\d{3}[a-z]{2})")
     def ZAID(self, t):
@@ -131,7 +114,7 @@ class MCNP_Lexer(Lexer):
 
         E.g.: ``1001.80c``.
         """
-        return t
+        pass
 
     # note: / is not escaping - since this doesn't not need escape in this position
     THERMAL_LAW = r"[a-z][a-z\d/-]+\.\d+[a-z]"
@@ -148,26 +131,17 @@ class MCNP_Lexer(Lexer):
 
         E.g.: ``80c``, or ``15i``.
         """
-        if update := self._parse_shortcut(t):
-            update.type = f"NUM_{update.type}"
-            return update
-        return t
+        pass
 
     @_(r"[+\-]?[0-9]+\.?[0-9]*E?[+\-]?[0-9]*", r"[+\-]?[0-9]*\.?[0-9]+E?[+\-]?[0-9]*")
     def NUMBER(self, t):
         """A float, or int number, including "fortran floats"."""
-        if fortran_float(t.value) == 0:
-            t.type = "NULL"
-        return t
+        pass
 
     @_(r"[+\-]?[0-9]*\.?[0-9]*E?[+\-]?[0-9]*[ijrml]+[a-z\./]*", r"[a-z]+[a-z\./]*")
     def TEXT(self, t):
         """General text that covers shortcuts and Keywords."""
-        if update := self._parse_shortcut(t):
-            return update
-        if t.value.lower() in self._KEYWORDS:
-            t.type = "KEYWORD"
-        return t
+        pass
 
     NULL = r"0+"
     """Zero number."""
@@ -175,8 +149,7 @@ class MCNP_Lexer(Lexer):
     @_(r"MESSAGE:.*\s")
     def MESSAGE(self, t):
         """A message block."""
-        self.lineno += t.value.count("\n")
-        return t
+        pass
 
     _EXPRESSIONS = {
         "INTERPOLATE": re.compile(r"^\d*I$", re.I),
@@ -187,17 +160,14 @@ class MCNP_Lexer(Lexer):
     }
 
     def _parse_shortcut(self, t):
-        for token_type, expression in self._EXPRESSIONS.items():
-            if expression.match(t.value):
-                t.type = token_type
-                return t
+        pass
 
     @_(r"([|+\-!<>/%^_~@\*\?\#]|\#\d*)+")
     def PARTICLE_SPECIAL(self, t):
         """
         Particle designators that are special characters.
         """
-        return t
+        pass
 
     INTERPOLATE = r"\d*I"
     """An interpolate shortcut."""
@@ -244,11 +214,7 @@ class MCNP_Lexer(Lexer):
         token : sly.lex.Token
             the token currently being processed
         """
-        last_cr = text.rfind("\n", 0, token.index)
-        if last_cr < 0:
-            last_cr = 0
-        column = token.index - last_cr
-        return column
+        pass
 
 
 class ParticleLexer(MCNP_Lexer):
@@ -320,12 +286,7 @@ class ParticleLexer(MCNP_Lexer):
 
     @_(r"[+\-]?[0-9]*\.?[0-9]*E?[+\-]?[0-9]*[ijrml]+[a-z\./]*", r"[a-z]+[a-z\./]*")
     def TEXT(self, t):
-        t = super().TEXT(t)
-        if t.value.lower() in self._KEYWORDS:
-            t.type = "KEYWORD"
-        elif t.value.lower() in self._PARTICLES:
-            t.type = "PARTICLE"
-        return t
+        pass
 
 
 class CellLexer(ParticleLexer):
@@ -448,18 +409,11 @@ class DataLexer(ParticleLexer):
     @_(r"([|+\-!<>/%^_~@\*\?\#]|\#\d*)+")
     def PARTICLE_SPECIAL(self, t):
         """Particle designators that are special characters."""
-        return t
+        pass
 
     @_(r"[+\-]?[0-9]*\.?[0-9]*E?[+\-]?[0-9]*[ijrml]+[a-z\./]*", r"[a-z]+[a-z\./]*")
     def TEXT(self, t):
-        t = super().TEXT(t)
-        if t.value.lower() in self._KEYWORDS:
-            t.type = "KEYWORD"
-        if t.value.lower() in self._MODIFIERS:
-            t.type = "MODIFIER"
-        elif t.value.lower() in self._PARTICLES:
-            t.type = "PARTICLE"
-        return t
+        pass
 
 
 class SurfaceLexer(MCNP_Lexer):
@@ -538,7 +492,4 @@ class SurfaceLexer(MCNP_Lexer):
 
     @_(r"[+\-]?[0-9]*\.?[0-9]*E?[+\-]?[0-9]*[ijrml]+[a-z\./]*", r"[a-z]+[a-z\./]*")
     def TEXT(self, t):
-        t = super().TEXT(t)
-        if t.value.lower() in self._SURFACE_TYPES:
-            t.type = "SURFACE_TYPE"
-        return t
+        pass

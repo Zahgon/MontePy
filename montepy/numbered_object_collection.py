@@ -13,8 +13,7 @@ from montepy.utilities import *
 
 
 def _enforce_positive(self, num):
-    if num <= 0:
-        raise ValueError(f"Value must be greater than 0. {num} given.")
+    pass
 
 
 class NumberedObjectCollection(ABC):
@@ -207,9 +206,7 @@ class NumberedObjectCollection(ABC):
 
     @property
     def _problem(self):
-        if self._problem_ref is not None:
-            return self._problem_ref()
-        return None
+        pass
 
     def __getstate__(self):
         state = self.__dict__.copy()
@@ -230,10 +227,7 @@ class NumberedObjectCollection(ABC):
         -------
         collections.abc.Generator
         """
-        for obj in self._objects:
-            # update cache every time we go through all objects
-            self.__num_cache[obj.number] = obj
-            yield obj.number
+        pass
 
     def check_number(self, number):
         """Checks if the number is already in use, and if so raises an error.
@@ -248,19 +242,7 @@ class NumberedObjectCollection(ABC):
         NumberConflictError
             if this number is in use.
         """
-        if not isinstance(number, Integral):
-            raise TypeError("The number must be an int")
-        if number < 0:
-            raise ValueError(f"The number must be non-negative. {number} given.")
-        conflict = False
-        # __num_cache is treated as authoritative: any present key is considered in use
-        if number in self.__num_cache:
-            conflict = True
-
-        if conflict:
-            raise NumberConflictError(
-                f"Number {number} is already in use for the collection: {type(self).__name__} by {self[number]}"
-            )
+        pass
 
     def _update_number(self, old_num, new_num, obj):
         """Updates the number associated with a specific object in the internal cache.
@@ -274,11 +256,7 @@ class NumberedObjectCollection(ABC):
         obj : self._obj_class
             the object being updated.
         """
-        # don't update numbers you don't own
-        if self.__num_cache.get(old_num, None) is not obj:
-            return
-        self.__num_cache.pop(old_num, None)
-        self.__num_cache[new_num] = obj
+        pass
 
     @property
     def objects(self):
@@ -291,7 +269,7 @@ class NumberedObjectCollection(ABC):
         -------
         list
         """
-        return self._objects[:]
+        pass
 
     def pop(self, pos=-1):
         """Pop the final items off of the collection
@@ -330,26 +308,7 @@ class NumberedObjectCollection(ABC):
         NumberConflictError
             if these items conflict with existing elements.
         """
-        if not isinstance(other_list, (list, type(self))):
-            raise TypeError("The extending list must be a list")
-        # this is the optimized version to get all numbers
-        if self._problem:
-            nums = set(self.__num_cache)
-        else:
-            nums = set(self.numbers)
-        for obj in other_list:
-            if not isinstance(obj, self._obj_class):
-                raise TypeError(
-                    "The object in the list {obj} is not of type: {self._obj_class}"
-                )
-            if obj.number in nums:
-                raise NumberConflictError(
-                    f"When adding to {type(self).__name__} there was a number collision due to "
-                    f"adding {obj} which conflicts with existing object number {obj.number}"
-                )
-            nums.add(obj.number)
-        for obj in other_list:
-            self.__internal_append(obj)
+        pass
 
     def remove(self, delete):
         """Removes the given object from the collection.
@@ -395,27 +354,7 @@ class NumberedObjectCollection(ABC):
         type(self)
             a cloned copy of this object.
         """
-        if not isinstance(starting_number, (Integral, type(None))):
-            raise TypeError(
-                f"Starting_number must be an int. {type(starting_number)} given."
-            )
-        if not isinstance(step, (Integral, type(None))):
-            raise TypeError(f"step must be an int. {type(step)} given.")
-        if starting_number is not None and starting_number <= 0:
-            raise ValueError(f"starting_number must be >= 1. {starting_number} given.")
-        if step is not None and step <= 0:
-            raise ValueError(f"step must be >= 1. {step} given.")
-        if starting_number is None:
-            starting_number = self.starting_number
-        if step is None:
-            step = self.step
-        objs = []
-        for obj in self:
-            new_obj = obj.clone(starting_number, step)
-            starting_number = new_obj.number
-            objs.append(new_obj)
-            starting_number = new_obj.number + step
-        return type(self)(objs)
+        pass
 
     @make_prop_pointer("_start_num", Integral, validator=_enforce_positive)
     def starting_number(self):
@@ -609,24 +548,7 @@ class NumberedObjectCollection(ABC):
         int
             the number for the object.
         """
-        if not isinstance(obj, self._obj_class):
-            raise TypeError(f"object being appended must be of type: {self._obj_class}")
-        if not isinstance(step, Integral):
-            raise TypeError("The step number must be an int")
-        if obj.number is None or obj.number <= 0:
-            obj.number = 1
-        number = obj.number
-        if self._problem:
-            obj.link_to_problem(self._problem)
-        obj._unlink_from_collection()
-        try:
-            self.append(obj)
-        except (NumberConflictError, ValueError) as e:
-            number = self.request_number(number, step)
-            obj.number = number
-            self.append(obj)
-
-        return number
+        pass
 
     def extend_renumber(self, other_list, step=1):
         """Extends the collection with the given list, renumbering objects that have conflicts.
@@ -643,25 +565,7 @@ class NumberedObjectCollection(ABC):
             the incrementing step to use to find new numbers (default: 1).
 
         """
-
-        if not isinstance(other_list, (list, type(self))):
-            raise TypeError("The extending list must be a list")
-        if not isinstance(step, Integral):
-            raise TypeError("The step number must be an int")
-
-        for obj in other_list:
-            if not isinstance(obj, self._obj_class):
-                raise TypeError(
-                    f"The object in the list {obj} is not of type: {self._obj_class}"
-                )
-
-            try:
-                self.check_number(obj.number)
-            except NumberConflictError:
-                new_num = self.request_number(obj.number if obj.number > 0 else 1, step)
-                obj.number = new_num
-
-            self.append(obj)  # After loop all objects are added i.e extended
+        pass
 
     def request_number(self, start_num=None, step=None):
         """Requests a new available number.
@@ -693,30 +597,7 @@ class NumberedObjectCollection(ABC):
         int
             an available number
         """
-        if not isinstance(start_num, (Integral, type(None))):
-            raise TypeError("start_num must be an int")
-        if not isinstance(step, (Integral, type(None))):
-            raise TypeError("step must be an int")
-        if start_num is None:
-            start_num = self.starting_number
-        if step is None:
-            step = self.step
-        try:
-            self.check_number(start_num)
-            return start_num
-        except NumberConflictError:
-            pass
-        # Increment to next available number. If not set use start_num as is
-        last_assigned = getattr(self, "_last_assigned_number", start_num - step) + step
-        number = max(start_num, last_assigned)
-        while True:
-            try:
-                self.check_number(number)
-                break
-            except NumberConflictError:
-                number += step
-        self._last_assigned_number = number
-        return number
+        pass
 
     def next_number(self, step=1):
         """Get the next available number, based on the maximum number.
@@ -729,11 +610,7 @@ class NumberedObjectCollection(ABC):
         step : int
             how much to increase the last number by
         """
-        if not isinstance(step, Integral):
-            raise TypeError("step must be an int")
-        if step <= 0:
-            raise ValueError("step must be > 0")
-        return max(self.numbers) + step
+        pass
 
     def __get_slice(self, i: slice):
         """Get a new NumberedObjectCollection over a slice of numbers
@@ -751,28 +628,7 @@ class NumberedObjectCollection(ABC):
         -------
         NumberedObjectCollection
         """
-        rstep = i.step if i.step is not None else 1
-        rstart = i.start
-        rstop = i.stop
-        if rstep < 0:  # Backwards
-            if rstart is None:
-                rstart = max(self.numbers)
-            if rstop is None:
-                rstop = min(self.numbers)
-            rstop -= 1
-        else:  # Forwards
-            if rstart is None:
-                rstart = 0
-            if rstop is None:
-                rstop = max(self.numbers)
-            rstop += 1
-        numbered_objects = []
-        for num in range(rstart, rstop, rstep):
-            obj = self.get(num)
-            if obj is not None:
-                numbered_objects.append(obj)
-        # obj_class is always implemented in child classes.
-        return type(self)(numbered_objects)
+        pass
 
     def __getitem__(self, i):
         if isinstance(i, slice):
@@ -821,19 +677,7 @@ class NumberedObjectCollection(ABC):
         Operator must be a callable that accepts a set of the numbers of self,
         and another set for other's numbers.
         """
-        if not isinstance(other, type(self)):
-            raise TypeError(
-                f"Other side must be of the type {type(self).__name__}. {other} given."
-            )
-        self_nums = set(self.keys())
-        other_nums = set(other.keys())
-        new_nums = operator(self_nums, other_nums)
-        new_objs = {}
-        # give preference to self
-        for obj in it.chain(other, self):
-            if obj.number in new_nums:
-                new_objs[obj.number] = obj
-        return type(self)(list(new_objs.values()))
+        pass
 
     def __and__(self, other):
         return self.__set_logic(other, lambda a, b: a & b)
@@ -1102,10 +946,7 @@ class NumberedObjectCollection(ABC):
         obj : Numbered_MCNP_Object
             the object to remove.
         """
-        try:
-            self.remove(obj)
-        except (TypeError, KeyError) as e:
-            pass
+        pass
 
     def get(self, i: int, default=None) -> (Numbered_MCNP_Object, None):
         """Get ``i`` if possible, or else return ``default``.

@@ -54,7 +54,7 @@ class SyntaxNodeBase(ABC):
         list
             a list of the nodes.
         """
-        return self._nodes
+        pass
 
     def __len__(self):
         return len(self.nodes)
@@ -68,13 +68,11 @@ class SyntaxNodeBase(ABC):
         str
             the node's name.
         """
-        return self._name
+        pass
 
     @name.setter
     def name(self, name):
-        if not isinstance(name, str):
-            raise TypeError("Name must be a string")
-        self._name = name
+        pass
 
     @abstractmethod
     def format(self):
@@ -207,17 +205,7 @@ class SyntaxNodeBase(ABC):
         return ret
 
     def _pretty_str(self):
-        INDENT = 2
-        if not self.nodes:
-            return f"<Node: {self.name}: []>"
-        ret = f"<Node: {self.name}: [\n"
-        for val in self.nodes:
-            child_strs = val._pretty_str().split("\n")
-            ret += "\n".join([" " * 2 * INDENT + s for s in child_strs[:-1]])
-            ret += " " * 2 * INDENT + child_strs[-1] + ",\n"
-        ret += " " * INDENT + "]\n"
-        ret += ">"
-        return ret
+        pass
 
 
 class SyntaxNode(SyntaxNodeBase):
@@ -271,11 +259,7 @@ class SyntaxNode(SyntaxNodeBase):
         KeyError
             if key is not in SyntaxNode
         """
-        temp = self.nodes[key]
-        if isinstance(temp, ValueNode):
-            return temp.value
-        else:
-            raise KeyError(f"{key} is not a value leaf node")
+        pass
 
     def __str__(self):
         return f"<Node: {self.name}: {self.nodes}>"
@@ -284,19 +268,11 @@ class SyntaxNode(SyntaxNodeBase):
         return str(self)
 
     def format(self):
-        ret = ""
-        for node in self.nodes.values():
-            if isinstance(node, ValueNode):
-                if node.value is not None:
-                    ret += node.format()
-            else:
-                ret += node.format()
-        return ret
+        pass
 
     @property
     def comments(self):
-        for node in self.nodes.values():
-            yield from node.comments
+        pass
 
     def get_trailing_comment(self):
         node = self._get_trailing_node()
@@ -342,16 +318,7 @@ class SyntaxNode(SyntaxNodeBase):
         return ret
 
     def _pretty_str(self):
-        INDENT = 2
-        ret = f"<Node: {self.name}: {{\n"
-        for key, val in self.nodes.items():
-            child_strs = val._pretty_str().split("\n")
-            ret += " " * INDENT + f"{key}: {child_strs[0]}\n"
-            ret += "\n".join([" " * 2 * INDENT + s for s in child_strs[1:-1]])
-            ret += " " * 2 * INDENT + child_strs[-1] + ",\n"
-        ret += " " * INDENT + "}\n"
-        ret += ">"
-        return ret
+        pass
 
 
 class GeometryTree(SyntaxNodeBase):
@@ -406,36 +373,13 @@ class GeometryTree(SyntaxNodeBase):
         )
 
     def _pretty_str(self):
-        INDENT = 2
-        ret = f"<Geometry: {self.name}: [\n"
-        for key, val in [
-            ("left", self._left_side._pretty_str()),
-            ("operator", self._operator),
-            ("right", self._right_side),
-        ]:
-            if val is None:
-                continue
-            if isinstance(val, SyntaxNodeBase):
-                child_strs = val._pretty_str().split("\n")
-            else:
-                child_strs = [str(val)]
-            ret += " " * INDENT + f"{key}: {child_strs[0]}\n"
-            ret += "\n".join([" " * 2 * INDENT + s for s in child_strs[1:-1]])
-            ret += " " * 2 * INDENT + child_strs[-1] + ",\n"
-        ret += " " * INDENT + "}\n"
-        ret += ">"
-        return ret
+        pass
 
     def __repr__(self):
         return str(self)
 
     def format(self):
-        if self._left_short_type or self._right_short_type:
-            return self._format_shortcut()
-        ret = ""
-        for node in self.nodes.values():
-            ret += node.format()
-        return ret
+        pass
 
     def mark_last_leaf_shortcut(self, short_type):
         """Mark the final (rightmost) leaf node in this tree as being a shortcut.
@@ -445,20 +389,7 @@ class GeometryTree(SyntaxNodeBase):
         short_type : Shortcuts
             the type of shortcut that this leaf is.
         """
-        if self.right is not None:
-            node = self.right
-            if self._right_short_type:
-                return
-        else:
-            node = self.left
-            if self._left_short_type:
-                return
-        if isinstance(node, type(self)):
-            return node.mark_last_leaf_shortcut(short_type)
-        if self.right is not None:
-            self._right_short_type = short_type
-        else:
-            self._left_short_type = short_type
+        pass
 
     def _flatten_shortcut(self):
         """Flattens this tree into a ListNode.
@@ -469,68 +400,15 @@ class GeometryTree(SyntaxNodeBase):
         -------
         montepy.input_parser.syntax_node.ListNode
         """
-
-        def add_leaf(list_node, leaf, short_type):
-            end = list_node.nodes[-1] if len(list_node) > 0 else None
-
-            def flush_shortcut():
-                end.load_nodes(end.nodes)
-
-            def start_shortcut():
-                short = ShortcutNode(short_type=short_type)
-                # give an interpolate it's old beginning to give it right
-                # start value
-                if short_type in {
-                    Shortcuts.LOG_INTERPOLATE,
-                    Shortcuts.INTERPOLATE,
-                } and isinstance(end, ShortcutNode):
-                    short.append(end.nodes[-1])
-                    short._has_pseudo_start = True
-
-                short.append(leaf)
-                if not leaf.padding:
-                    leaf.padding = PaddingNode(" ")
-                list_node.append(short)
-
-            if short_type:
-                if isinstance(end, ShortcutNode):
-                    if end.type == short_type:
-                        end.append(leaf)
-                    else:
-                        flush_shortcut()
-                        start_shortcut()
-                else:
-                    start_shortcut()
-            else:
-                if isinstance(end, ShortcutNode):
-                    flush_shortcut()
-                    list_node.append(leaf)
-                else:
-                    list_node.append(leaf)
-
-        if isinstance(self.left, ValueNode):
-            ret = ListNode("list wrapper")
-            add_leaf(ret, self.left, self._left_short_type)
-        else:
-            ret = self.left._flatten_shortcut()
-        if self.right is not None:
-            if isinstance(self.right, ValueNode):
-                add_leaf(ret, self.right, self._right_short_type)
-            else:
-                [ret.append(n) for n in self.right._flatten_shortcut()]
-        return ret
+        pass
 
     def _format_shortcut(self):
         """Handles formatting a subset of tree that has shortcuts in it."""
-        list_wrap = self._flatten_shortcut()
-        if isinstance(list_wrap.nodes[-1], ShortcutNode):
-            list_wrap.nodes[-1].load_nodes(list_wrap.nodes[-1].nodes)
-        return list_wrap.format()
+        pass
 
     @property
     def comments(self):
-        for node in self.nodes.values():
-            yield from node.comments
+        pass
 
     @property
     def left(self):
@@ -541,7 +419,7 @@ class GeometryTree(SyntaxNodeBase):
         GeometryTree, ValueNode
             the left node of the syntax tree.
         """
-        return self._left_side
+        pass
 
     @property
     def right(self):
@@ -552,7 +430,7 @@ class GeometryTree(SyntaxNodeBase):
         GeometryTree, ValueNode
             the right node of the syntax tree.
         """
-        return self._right_side
+        pass
 
     @property
     def operator(self):
@@ -652,7 +530,7 @@ class PaddingNode(SyntaxNodeBase):
         str
             a string sequence of the padding.
         """
-        return "".join([val.format() for val in self.nodes])
+        pass
 
     def is_space(self, i):
         """Determine if the value at i is a space or not.
@@ -677,10 +555,7 @@ class PaddingNode(SyntaxNodeBase):
         IndexError
             if the index i is not in ``self.nodes``.
         """
-        val = self.nodes[i]
-        if not isinstance(val, str):
-            return False
-        return len(val.strip()) == 0 and val != "\n"
+        pass
 
     def has_space(self):
         """Determines if there is syntactically significant space anywhere in this node.
@@ -691,7 +566,7 @@ class PaddingNode(SyntaxNodeBase):
             True if there is syntactically significant (not in a
             comment) space.
         """
-        return any([self.is_space(i) for i in range(len(self))])
+        pass
 
     def append(self, val, is_comment=False):
         """Append the node to this node.
@@ -721,19 +596,11 @@ class PaddingNode(SyntaxNodeBase):
             self._nodes.append(val)
 
     def format(self):
-        ret = ""
-        for node in self.nodes:
-            if isinstance(node, str):
-                ret += node
-            else:
-                ret += node.format()
-        return ret
+        pass
 
     @property
     def comments(self):
-        for node in self.nodes:
-            if isinstance(node, CommentNode):
-                yield node
+        pass
 
     def _get_first_comment(self):
         """Get the first index that is a ``c`` style comment.
@@ -899,7 +766,7 @@ class CommentNode(SyntaxNodeBase):
         bool
             True iff this is a dollar sign comment.
         """
-        return self._is_dollar
+        pass
 
     @property
     def contents(self):
@@ -910,23 +777,20 @@ class CommentNode(SyntaxNodeBase):
         str
             String of the contents
         """
-        return "\n".join([node["data"].value for node in self.nodes])
+        pass
 
     def format(self):
-        ret = ""
-        for node in self.nodes:
-            ret += node.format()
-        return ret
+        pass
 
     @property
     def comments(self):
-        yield from [self]
+        pass
 
     def __str__(self):
         return self.format()
 
     def _pretty_str(self):
-        return str(self)
+        pass
 
     def __repr__(self):
         ret = f"COMMENT: "
@@ -1015,21 +879,7 @@ class ValueNode(SyntaxNodeBase):
 
     def convert_to_int(self):
         """Converts a float ValueNode to an int ValueNode."""
-        if self._type not in {float, int}:
-            raise ValueError(f"ValueNode must be a float to convert to int")
-        self._type = int
-        if self._token is not None and not isinstance(
-            self._token, input_parser.mcnp_input.Jump
-        ):
-            try:
-                self._value = int(self._token)
-            except ValueError as e:
-                parts = self._token.split(".")
-                if len(parts) > 1 and int(parts[1]) == 0:
-                    self._value = int(parts[0])
-                else:
-                    raise e
-        self._formatter = self._FORMATTERS[int].copy()
+        pass
 
     def convert_to_enum(
         self, enum_class, allow_none=False, format_type=str, switch_to_upper=False
@@ -1048,14 +898,7 @@ class ValueNode(SyntaxNodeBase):
             Whether or not to convert a string to upper case before
             convert to enum.
         """
-        self._type = enum_class
-        if switch_to_upper and self._value is not None:
-            value = self._value.upper()
-        else:
-            value = self._value
-        if not (allow_none and self._value is None):
-            self._value = enum_class(value)
-        self._formatter = self._FORMATTERS[format_type].copy()
+        pass
 
     def convert_to_str(self):
         """Converts this ValueNode to being a string type.
@@ -1063,10 +906,7 @@ class ValueNode(SyntaxNodeBase):
         .. versionadded:: 1.0.0
 
         """
-        self._type = str
-        self._value = str(self._token)
-        self._og_value = self._token
-        self._formatter = self._FORMATTERS[str].copy()
+        pass
 
     @property
     def is_negatable_identifier(self):
@@ -1085,18 +925,11 @@ class ValueNode(SyntaxNodeBase):
         bool
             the state of this marker.
         """
-        return self._is_neg_id
+        pass
 
     @is_negatable_identifier.setter
     def is_negatable_identifier(self, val):
-        if val == True:
-            self.convert_to_int()
-            if self.value is not None:
-                self._is_neg = self.value < 0
-                self._value = abs(self._value)
-            else:
-                self._is_neg = None
-        self._is_neg_id = val
+        pass
 
     @property
     def is_negatable_float(self):
@@ -1114,17 +947,11 @@ class ValueNode(SyntaxNodeBase):
         bool
             the state of this marker.
         """
-        return self._is_neg_val
+        pass
 
     @is_negatable_float.setter
     def is_negatable_float(self, val):
-        if val == True:
-            if self.value is not None:
-                self._is_neg = self.value < 0
-                self._value = abs(self._value)
-            else:
-                self._is_neg = None
-        self._is_neg_val = val
+        pass
 
     @property
     def is_negative(self):
@@ -1139,72 +966,18 @@ class ValueNode(SyntaxNodeBase):
             true if this value is negative (either in input or through
             state).
         """
-        if self.is_negatable_identifier or self.is_negatable_float:
-            return self._is_neg
+        pass
 
     @is_negative.setter
     def is_negative(self, val):
-        if self.is_negatable_identifier or self.is_negatable_float:
-            self._is_neg = val
+        pass
 
     def _reverse_engineer_formatting(self):
         """Tries its best to figure out and update the formatter based on the token's format."""
-        if not self._is_reversed and self._token is not None:
-            self._is_reversed = True
-            token = self._token
-            if isinstance(token, input_parser.mcnp_input.Jump):
-                token = "J"
-            if isinstance(token, (Integral, Real)):
-                token = str(token)
-            self._formatter["value_length"] = len(token)
-            if self.padding:
-                if self.padding.is_space(0):
-                    self._formatter["value_length"] += len(self.padding.nodes[0])
-
-            if self._type == float or self._type == int:
-                no_zero_pad = token.lstrip("0+-")
-                length = len(token)
-                delta = length - len(no_zero_pad)
-                if token.startswith("+") or token.startswith("-"):
-                    delta -= 1
-                    if token.startswith("+"):
-                        self._formatter["sign"] = "+"
-                    if token.startswith("-") and not self.never_pad:
-                        self._formatter["sign"] = " "
-                if delta > 0:
-                    self._formatter["zero_padding"] = length
-                if self._type == float:
-                    self._reverse_engineer_float()
+        pass
 
     def _reverse_engineer_float(self):
-        token = self._token
-        if isinstance(token, Real):
-            token = str(token)
-        if isinstance(token, input_parser.mcnp_input.Jump):
-            token = "J"
-        if match := self._SCIENTIFIC_FINDER.match(token):
-            groups = match.groupdict(default="")
-            self._formatter["is_scientific"] = True
-            significand = groups["significand"]
-            self._formatter["divider"] = groups["e"]
-            # extra space for the "e" in scientific and... stuff
-            self._formatter["zero_padding"] += 4
-            exponent = groups["exponent"]
-            temp_exp = exponent.lstrip("0")
-            if exponent != temp_exp:
-                self._formatter["exponent_length"] = len(exponent)
-                self._formatter["exponent_zero_pad"] = len(exponent)
-        else:
-            self._formatter["is_scientific"] = False
-            significand = token
-        parts = significand.split(".")
-        if len(parts) == 2:
-            precision = len(parts[1])
-        else:
-            precision = self._FORMATTERS[float]["precision"]
-            self._formatter["as_int"] = True
-
-        self._formatter["precision"] = precision
+        pass
 
     def _can_float_to_int_happen(self):
         """Checks if you can format a floating point as an int.
@@ -1217,12 +990,7 @@ class ValueNode(SyntaxNodeBase):
         -------
         bool.
         """
-        if self._type != float or not self._formatter["as_int"]:
-            return False
-        nearest_int = round(self.value)
-        if not math.isclose(nearest_int, self.value, rel_tol=rel_tol, abs_tol=abs_tol):
-            return False
-        return True
+        pass
 
     @property
     def _print_value(self):
@@ -1235,9 +1003,7 @@ class ValueNode(SyntaxNodeBase):
         -------
         int, float
         """
-        if self._type in {int, float} and self.is_negative:
-            return -self.value
-        return self.value
+        pass
 
     @property
     def _value_changed(self):
@@ -1249,35 +1015,7 @@ class ValueNode(SyntaxNodeBase):
         -------
         bool
         """
-        if self.value is None and self._og_value is None:
-            return False
-        if self.value is None or self._og_value is None:
-            return True
-        if self._type in {float, int}:
-            return not math.isclose(
-                self._print_value, self._og_value, rel_tol=rel_tol, abs_tol=abs_tol
-            )
-        if isinstance(self._type, type) and issubclass(self._type, enum.Enum):
-            canonical = self.value.value
-            if isinstance(canonical, str):
-                # Compare case-insensitively: the original token may differ in
-                # case from the normalised enum value (e.g. "sO" → SO).
-                # If they match modulo case the field is unchanged and the
-                # original token casing is preserved on write.
-                #
-                # _og_value may not be a string for integer-based enums (e.g.
-                # Lattice), where convert_to_int() runs before convert_to_enum()
-                # leaving _og_value as an int.  Normalise to str for the
-                # case-insensitive compare.
-                og = (
-                    self._og_value
-                    if isinstance(self._og_value, str)
-                    else str(self._og_value)
-                )
-                return canonical.upper() != og.upper()
-            # Integer-valued enums (e.g. Lattice): case is irrelevant; fall
-            # through to the exact-equality check below.
-        return self.value != self._og_value
+        pass
 
     def _avoid_rounding_truncation(self):
         """
@@ -1286,132 +1024,14 @@ class ValueNode(SyntaxNodeBase):
         This will update the precision in the formatter to the necessary
         value to preserve the precision.
         """
-        precision = self._formatter["precision"]
-        if self._formatter["is_scientific"]:
-            # Remember that you can test for equality to 0 with floats safely
-            if self.value != 0:
-                exp = math.floor(math.log10(abs(self.value)))
-            else:
-                exp = 0
-            val = self.value / 10**exp
-        else:
-            val = self.value
-        while not math.isclose(
-            val,
-            round(val, precision),
-            rel_tol=self._formatter["rel_eps"],
-            abs_tol=self._formatter["abs_eps"],
-        ):
-            precision += 1
-        self._formatter["precision"] = precision
+        pass
 
     def format(self):
-        if not self._value_changed:
-            return f"{self._token}{self.padding.format() if self.padding else ''}"
-        if self.value is None:
-            return ""
-        self._reverse_engineer_formatting()
-        if issubclass(self.type, enum.Enum):
-            value = self.value.value
-        else:
-            value = self._print_value
-        if self._type == int or self._can_float_to_int_happen():
-            temp = "{value:0={sign}{zero_padding}d}".format(
-                value=int(value), **self._formatter
-            )
-        elif self._type == float:
-            # default to python general if new value
-            self._avoid_rounding_truncation()
-            if not self._is_reversed:
-                temp = "{value:0={sign}{zero_padding}.{precision}g}".format(
-                    value=value, **self._formatter
-                )
-            elif self._formatter["is_scientific"]:
-                temp = "{value:0={sign}{zero_padding}.{precision}e}".format(
-                    value=value, **self._formatter
-                )
-                temp = temp.replace("e", self._formatter["divider"])
-                temp_match = self._SCIENTIFIC_FINDER.match(temp)
-                exponent = temp_match.group("exponent")
-                start, end = temp_match.span("exponent")
-                new_exp_temp = "{value:0={zero_padding}d}".format(
-                    value=int(exponent),
-                    zero_padding=self._formatter["exponent_zero_pad"],
-                )
-                new_exp = "{temp:<{value_length}}".format(
-                    temp=new_exp_temp, value_length=self._formatter["exponent_length"]
-                )
-                temp = temp[0:start] + new_exp + temp[end:]
-            elif self._formatter["as_int"]:
-                temp = "{value:0={sign}0{zero_padding}g}".format(
-                    value=value, **self._formatter
-                )
-            else:
-                temp = "{value:0={sign}0{zero_padding}.{precision}f}".format(
-                    value=value, **self._formatter
-                )
-        else:
-            temp = str(value)
-        end_line_padding = False
-        if self.padding:
-            for node in self.padding.nodes:
-                if node == "\n":
-                    end_line_padding = True
-                    break
-                if isinstance(node, CommentNode):
-                    break
-            if self.padding.is_space(0):
-                # if there was and end space, and we ran out of space, and there isn't
-                # a saving space later on
-                if len(temp) >= self._formatter["value_length"] and not (
-                    len(self.padding) > 1
-                    and (self.padding.is_space(1) or self.padding.nodes[1] == "\n")
-                ):
-                    pad_str = " "
-                else:
-                    pad_str = ""
-                extra_pad_str = "".join([x.format() for x in self.padding.nodes[1:]])
-            else:
-                pad_str = ""
-                extra_pad_str = "".join([x.format() for x in self.padding.nodes])
-        else:
-            pad_str = ""
-            extra_pad_str = ""
-        if not self.never_pad:
-            buffer = "{temp:<{value_length}}{padding}".format(
-                temp=temp, padding=pad_str, **self._formatter
-            )
-        else:
-            buffer = "{temp}{padding}".format(
-                temp=temp, padding=pad_str, **self._formatter
-            )
-        """
-        If:
-            1. expanded
-            2. had an original value
-            3. and value doesn't end in a new line (without a comment)
-        """
-        if (
-            len(buffer) > self._formatter["value_length"]
-            and self._token is not None
-            and not end_line_padding
-        ):
-            warning = LineExpansionWarning("")
-            warning.cause = "value"
-            warning.og_value = self._token
-            warning.new_value = temp
-            warnings.warn(
-                warning,
-                category=LineExpansionWarning,
-            )
-        return buffer + extra_pad_str
+        pass
 
     @property
     def comments(self):
-        if self.padding is not None:
-            yield from self.padding.comments
-        else:
-            yield from []
+        pass
 
     def get_trailing_comment(self):
         if self.padding is None:
@@ -1432,11 +1052,11 @@ class ValueNode(SyntaxNodeBase):
         PaddingNode
             the padding if any.
         """
-        return self._padding
+        pass
 
     @padding.setter
     def padding(self, pad):
-        self._padding = pad
+        pass
 
     @property
     def type(self):
@@ -1449,7 +1069,7 @@ class ValueNode(SyntaxNodeBase):
         type
             the class for the value of this node.
         """
-        return self._type
+        pass
 
     @property
     def token(self):
@@ -1460,13 +1080,13 @@ class ValueNode(SyntaxNodeBase):
         str
             the original input.
         """
-        return self._token
+        pass
 
     def __str__(self):
         return f"<Value, {self._value}, padding: {self._padding}>"
 
     def _pretty_str(self):
-        return str(self)
+        pass
 
     def __repr__(self):
         return str(self)
@@ -1484,7 +1104,7 @@ class ValueNode(SyntaxNodeBase):
         float, int, str, enum.Enum
             the node's value in type ``type``.
         """
-        return self._value
+        pass
 
     @property
     def never_pad(self):
@@ -1495,25 +1115,18 @@ class ValueNode(SyntaxNodeBase):
         bool
             true if extra padding is not adding at the end if missing.
         """
-        return self._never_pad
+        pass
 
     @never_pad.setter
     def never_pad(self, never_pad):
-        self._never_pad = never_pad
+        pass
 
     @value.setter
     def value(self, value):
-        if self.is_negative is not None and value is not None:
-            value = abs(value)
-        self._check_if_needs_end_padding(value)
-        self._value = value
+        pass
 
     def _check_if_needs_end_padding(self, value):
-        if value is None or self.value is not None or self._never_pad:
-            return
-        # if not followed by a trailing space
-        if self.padding is None:
-            self.padding = PaddingNode(" ")
+        pass
 
     def __eq__(self, other):
         if not isinstance(other, (type(self), str, Real)):
@@ -1567,7 +1180,7 @@ class ParticleNode(SyntaxNodeBase):
         str
             the original input.
         """
-        return self._token
+        pass
 
     @property
     def particles(self):
@@ -1578,19 +1191,11 @@ class ParticleNode(SyntaxNodeBase):
         set
             a set of the particles being used.
         """
-        return self._particles
+        pass
 
     @particles.setter
     def particles(self, values):
-        if not isinstance(values, (list, set)):
-            raise TypeError(f"Particles must be a set. {values} given.")
-        for value in values:
-            if not isinstance(value, Particle):
-                raise TypeError(f"All particles must be a Particle. {value} given")
-        if isinstance(values, list):
-            self._order = values
-            values = set(values)
-        self._particles = values
+        pass
 
     def add(self, value):
         """Add a particle to this node.
@@ -1631,38 +1236,17 @@ class ParticleNode(SyntaxNodeBase):
         -------
         list
         """
-        ret = self._order
-        ret_set = set(ret)
-        remainder = self.particles - ret_set
-        extras = ret_set - self.particles
-        for straggler in sorted(remainder):
-            ret.append(straggler)
-        for useless in extras:
-            ret.remove(useless)
-        return ret
+        pass
 
     def format(self):
-        self._reverse_engineer_format()
-        if self._formatter["upper"]:
-            parts = [p.value.upper() for p in self._particles_sorted]
-        else:
-            parts = [p.value.lower() for p in self._particles_sorted]
-        return f":{','.join(parts)}"
+        pass
 
     def _reverse_engineer_format(self):
-        total_match = 0
-        upper_match = 0
-        for match in self._letter_finder.finditer(self._token):
-            if match:
-                if match.group(0).isupper():
-                    upper_match += 1
-                total_match += 1
-        if total_match and upper_match / total_match >= 0.5:
-            self._formatter["upper"] = True
+        pass
 
     @property
     def comments(self):
-        yield from []
+        pass
 
     def __repr__(self):
         return self.format()
@@ -1700,38 +1284,7 @@ class ListNode(SyntaxNodeBase):
         new_vals : list
             the new values (a list of ValueNodes)
         """
-        if not new_vals:
-            self._nodes = []
-            return
-        new_vals_cache = {id(v): v for v in new_vals}
-        # bind shortcuts to single site in new values
-        for shortcut in self._shortcuts:
-            for node in shortcut.nodes:
-                if id(node) in new_vals_cache:
-                    new_vals_cache[id(node)] = shortcut
-                    shortcut.nodes.clear()
-                    break
-        self._expand_shortcuts(new_vals, new_vals_cache)
-        self._shortcuts = []
-        self._nodes = []
-        for key, node in new_vals_cache.items():
-            if isinstance(node, ShortcutNode):
-                if (
-                    len(self._shortcuts) > 0 and node is not self._shortcuts[-1]
-                ) or len(self._shortcuts) == 0:
-                    self._shortcuts.append(node)
-                    self._nodes.append(node)
-            else:
-                self._nodes.append(node)
-        end = self._nodes[-1]
-        # pop off final shortcut if it's a jump the user left off
-        if (
-            isinstance(end, ShortcutNode)
-            and end._type == Shortcuts.JUMP
-            and len(end._original) == 0
-        ):
-            self._nodes.pop()
-            self._shortcuts.pop()
+        pass
 
     def _expand_shortcuts(self, new_vals, new_vals_cache):
         """Expands the existing shortcuts, and tries to "zip out" and consume their neighbors.
@@ -1745,56 +1298,7 @@ class ListNode(SyntaxNodeBase):
             ValueNode or ShortcutNode. This is ordered the same as
             ``new_vals``.
         """
-
-        def try_expansion(shortcut, value):
-            status = shortcut.consume_edge_node(
-                value, 1, i == last_end + 1 and last_end != 0
-            )
-            if status:
-                new_vals_cache[id(value)] = shortcut
-            else:
-                new_vals_cache[id(value)] = value
-            return status
-
-        def try_reverse_expansion(shortcut, i, last_end):
-            if i > 1:
-                for value in new_vals[i - 1 : last_end : -1]:
-                    if shortcut.consume_edge_node(value, -1):
-                        new_vals_cache[id(value)] = shortcut
-                    else:
-                        new_vals_cache[id(value)] = value
-                        return
-
-        def check_for_orphan_jump(value):
-            """Checks if the current Jump is not tied to an existing Shortcut"""
-            nonlocal shortcut
-            if value.value is None and shortcut is None:
-                shortcut = ShortcutNode(p=None, short_type=Shortcuts.JUMP)
-                if shortcut.consume_edge_node(value, 1):
-                    new_vals_cache[id(value)] = shortcut
-
-        shortcut = None
-        last_end = 0
-        for i, value in enumerate(new_vals_cache.values()):
-            # found a new shortcut
-            if isinstance(value, ShortcutNode):
-                # shortcuts bumped up against each other
-                if shortcut is not None:
-                    last_end = i - 1
-                shortcut = value
-                if try_expansion(shortcut, new_vals[i]):
-                    try_reverse_expansion(shortcut, i, last_end)
-                else:
-                    shortcut = None
-            # otherwise it is actually a value to expand as well
-            else:
-                if shortcut is not None:
-                    if not try_expansion(shortcut, new_vals[i]):
-                        last_end = i - 1
-                        shortcut = None
-                        check_for_orphan_jump(new_vals[i])
-                else:
-                    check_for_orphan_jump(new_vals[i])
+        pass
 
     def append(self, val, from_parsing=False):
         """Append the node to this node.
@@ -1818,29 +1322,10 @@ class ListNode(SyntaxNodeBase):
 
     @property
     def comments(self):
-        for node in self.nodes:
-            yield from node.comments
+        pass
 
     def format(self):
-        ret = ""
-        length = len(self.nodes)
-        last_node = None
-        for i, node in enumerate(self.nodes):
-            # adds extra padding
-            if (
-                isinstance(node, ValueNode)
-                and node.padding is None
-                and i < length - 1
-                and not isinstance(self.nodes[i + 1], PaddingNode)
-                and not node.never_pad
-            ):
-                node.padding = PaddingNode(" ")
-            if isinstance(last_node, ShortcutNode) and isinstance(node, ShortcutNode):
-                ret += node.format(last_node)
-            else:
-                ret += node.format()
-            last_node = node
-        return ret
+        pass
 
     def __iter__(self):
         for node in self.nodes:
@@ -1869,32 +1354,7 @@ class ListNode(SyntaxNodeBase):
 
     def __get_slice(self, i: slice):
         """Helper function for __getitem__ with slices."""
-        rstep = i.step if i.step is not None else 1
-        rstart = i.start
-        rstop = i.stop
-        if rstep < 0:  # Backwards
-            if rstart is None:
-                rstart = len(self) - 1
-            if rstop is None:
-                rstop = 0
-        else:  # Forwards
-            if rstart is None:
-                rstart = 0
-            if rstop is None:
-                rstop = len(self.nodes) - 1
-            if rstop < 0:
-                rstop += len(self)
-        buffer = []
-        allowed_indices = range(rstart, rstop, rstep)
-        for i, item in enumerate(self):
-            if i in allowed_indices:
-                buffer.append(item)
-        ret = ListNode(f"{self.name}_slice")
-        if rstep < 0:
-            buffer.reverse()
-        for val in buffer:
-            ret.append(val)
-        return ret
+        pass
 
     def remove(self, obj):
         """Removes the given object from this list.
@@ -1970,36 +1430,23 @@ class MaterialsNode(SyntaxNodeBase):
         param : ParametersNode
             the parameter to add to this node.
         """
-        self._nodes.append((param,))
+        pass
 
     def format(self):
-        ret = ""
-        for node in it.chain(*self.nodes):
-            ret += node.format()
-        return ret
+        pass
 
     def __repr__(self):
         return f"(Materials: {self.nodes})"
 
     def _pretty_str(self):
-        INDENT = 2
-        ret = f"<Node: {self.name}: [\n"
-        for val in self.nodes:
-            child_strs = [f"({', '.join([str(v) for v in val])})"]
-            ret += "\n".join([" " * 2 * INDENT + s for s in child_strs[:-1]])
-            ret += " " * 2 * INDENT + child_strs[-1] + ",\n"
-        ret += " " * INDENT + "]\n"
-        ret += ">"
-        return ret
+        pass
 
     def __iter__(self):
         return iter(self.nodes)
 
     @property
     def comments(self):
-        for node in self.nodes:
-            for value in node:
-                yield from value.comments
+        pass
 
     def get_trailing_comment(self):
         tail = self.nodes[-1]
@@ -2089,14 +1536,7 @@ class ShortcutNode(ListNode):
         nodes : list
             the nodes to be loaded.
         """
-        self._nodes = collections.deque(nodes)
-        if self.type in {Shortcuts.INTERPOLATE, Shortcuts.LOG_INTERPOLATE}:
-            self._begin = nodes[0].value
-            self._end = nodes[-1].value
-            if self.type == Shortcuts.LOG_INTERPOLATE:
-                self._begin = math.log10(self._begin)
-                self._end = math.log10(self._end)
-            self._spacing = (self._end - self._begin) / (len(nodes) - 1)
+        pass
 
     @property
     def end_padding(self):
@@ -2106,15 +1546,11 @@ class ShortcutNode(ListNode):
         -------
         PaddingNode
         """
-        return self._end_pad
+        pass
 
     @end_padding.setter
     def end_padding(self, padding):
-        if not isinstance(padding, PaddingNode):
-            raise TypeError(
-                f"End padding must be of type PaddingNode. {padding} given."
-            )
-        self._end_pad = padding
+        pass
 
     @property
     def type(self):
@@ -2124,114 +1560,25 @@ class ShortcutNode(ListNode):
         -------
         Shortcuts
         """
-        return self._type
+        pass
 
     def __repr__(self):
         return f"(shortcut:{self._type}: {self.nodes})"
 
     def _get_last_node(self, p):
-        last = p[0]
-        if isinstance(last, ValueNode):
-            return collections.deque([last])
-        return collections.deque()
+        pass
 
     def _expand_repeat(self, p):
-        self._nodes = self._get_last_node(p)
-        repeat = p[1]
-        try:
-            repeat_num_str = repeat.lower().replace("r", "")
-            repeat_num = int(repeat_num_str)
-            self._num_node = ValueNode(repeat_num, int, never_pad=True)
-        except ValueError:
-            repeat_num = 1
-            self._num_node = ValueNode(None, int, never_pad=True)
-        if isinstance(p[0], ValueNode):
-            last_val = p[0]
-        else:
-            if isinstance(p[0], GeometryTree):
-                last_val = list(p[0])[-1]
-            else:
-                last_val = p[0].nodes[-1]
-        if last_val.value is None:
-            raise ValueError(f"Repeat cannot follow a jump. Given: {list(p)}")
-        self._nodes += [copy.deepcopy(last_val) for i in range(repeat_num)]
+        pass
 
     def _expand_multiply(self, p):
-        self._nodes = self._get_last_node(p)
-        mult_str = p[1].lower().replace("m", "")
-        mult_val = fortran_float(mult_str)
-        self._num_node = ValueNode(mult_str, float, never_pad=True)
-        if isinstance(p[0], ValueNode):
-            last_val = self.nodes[-1]
-        elif isinstance(p[0], GeometryTree):
-            if "right" in p[0].nodes:
-                last_val = p[0].nodes["right"]
-            else:
-                last_val = p[0].nodes["left"]
-        else:
-            last_val = p[0].nodes[-1]
-        if last_val.value is None:
-            raise ValueError(f"Multiply cannot follow a jump. Given: {list(p)}")
-        self._nodes.append(copy.deepcopy(last_val))
-        self.nodes[-1].value *= mult_val
+        pass
 
     def _expand_jump(self, p):
-        try:
-            jump_str = p[0].lower().replace("j", "")
-            jump_num = int(jump_str)
-            self._num_node = ValueNode(jump_str, int, never_pad=True)
-        except ValueError:
-            jump_num = 1
-            self._num_node = ValueNode(None, int, never_pad=True)
-        for i in range(jump_num):
-            self._nodes.append(ValueNode(input_parser.mcnp_input.Jump(), float))
+        pass
 
     def _expand_interpolate(self, p):
-        if self._type == Shortcuts.LOG_INTERPOLATE:
-            is_log = True
-        else:
-            is_log = False
-        if hasattr(p, "geometry_term"):
-            term = p.geometry_term
-            if isinstance(term, GeometryTree):
-                begin = list(term)[-1].value
-            else:
-                begin = term.value
-            end = p.number_phrase.value
-        else:
-            if isinstance(p[0], ListNode):
-                begin = p[0].nodes[-1].value
-            else:
-                begin = p[0].value
-            end = p.number_phrase.value
-        self._nodes = self._get_last_node(p)
-        if begin is None:
-            raise ValueError(f"Interpolates cannot follow a jump. Given: {list(p)}")
-        match = self._num_finder.search(p[1])
-        if match:
-            number = int(match.group(0))
-            self._num_node = ValueNode(match.group(0), int, never_pad=True)
-        else:
-            number = 1
-            self._num_node = ValueNode(None, int, never_pad=True)
-        if is_log:
-            begin = math.log(begin, 10)
-            end = math.log(end, 10)
-        spacing = (end - begin) / (number + 1)
-        for i in range(number):
-            if is_log:
-                new_val = 10 ** (begin + spacing * (i + 1))
-            else:
-                new_val = begin + spacing * (i + 1)
-            self.append(
-                ValueNode(
-                    str(self._data_type(new_val)), self._data_type, never_pad=True
-                )
-            )
-        self._begin = begin
-        self._end = end
-        self._spacing = spacing
-        self.append(p.number_phrase)
+        pass
 
     def _can_consume_node(self, node, direction, last_edge_shortcut=False):
         """If it's possible to consume this node.
@@ -2251,44 +1598,7 @@ class ShortcutNode(ListNode):
         bool
             true it can be consumed.
         """
-        if self._type == Shortcuts.JUMP:
-            if node.value is None:
-                return True
-
-        # REPEAT
-        elif self._type == Shortcuts.REPEAT:
-            if len(self.nodes) == 0 and node.value is not None:
-                return True
-            if direction == 1:
-                edge = self.nodes[-1]
-            else:
-                edge = self.nodes[0]
-            if edge.type != node.type or edge.value is None or node.value is None:
-                return False
-            if edge.type in {int, float} and math.isclose(
-                edge.value, node.value, rel_tol=rel_tol, abs_tol=abs_tol
-            ):
-                return True
-            elif edge.value == node.value:
-                return True
-
-        # INTERPOLATE
-        elif self._type in {Shortcuts.INTERPOLATE, Shortcuts.LOG_INTERPOLATE}:
-            return self._is_valid_interpolate_edge(node, direction)
-        # Multiply can only ever have 1 value
-        elif self._type == Shortcuts.MULTIPLY:
-            # can't do a multiply with a Jump
-            if node.value is None:
-                return False
-            if len(self.nodes) == 0:
-                # clear out old state if needed
-                self._full = False
-                if last_edge_shortcut:
-                    self._full = True
-                return True
-            if len(self.nodes) == 1 and not self._full:
-                return True
-        return False
+        pass
 
     def _is_valid_interpolate_edge(self, node, direction):
         """Is a valid interpolation edge.
@@ -2305,22 +1615,7 @@ class ShortcutNode(ListNode):
         bool
             true it can be consumed.
         """
-        # kill jumps immediately
-        if node.value is None:
-            return False
-        if len(self.nodes) == 0:
-            new_val = self._begin if direction == 1 else self._end
-            if self._type == Shortcuts.LOG_INTERPOLATE:
-                new_val = 10**new_val
-        else:
-            edge = self.nodes[-1] if direction == 1 else self.nodes[0]
-            edge = edge.value
-            if self._type == Shortcuts.LOG_INTERPOLATE:
-                edge = math.log(edge, 10)
-                new_val = 10 ** (edge + direction * self._spacing)
-            else:
-                new_val = edge + direction * self._spacing
-        return math.isclose(new_val, node.value, rel_tol=rel_tol, abs_tol=abs_tol)
+        pass
 
     def consume_edge_node(self, node, direction, last_edge_shortcut=False):
         """Tries to consume the given edge.
@@ -2342,50 +1637,13 @@ class ShortcutNode(ListNode):
         bool
             True if the node was consumed.
         """
-        if self._can_consume_node(node, direction, last_edge_shortcut):
-            if direction == 1:
-                self._nodes.append(node)
-            else:
-                self._nodes.appendleft(node)
-            return True
-        return False
+        pass
 
     def format(self, leading_node=None):
-        if self._type == Shortcuts.JUMP:
-            temp = self._format_jump()
-        # repeat
-        elif self._type == Shortcuts.REPEAT:
-            temp = self._format_repeat(leading_node)
-        # multiply
-        elif self._type == Shortcuts.MULTIPLY:
-            temp = self._format_multiply(leading_node)
-        # interpolate
-        elif self._type in {Shortcuts.INTERPOLATE, Shortcuts.LOG_INTERPOLATE}:
-            temp = self._format_interpolate(leading_node)
-        if self.end_padding:
-            pad_str = self.end_padding.format()
-        else:
-            pad_str = ""
-        return f"{temp}{pad_str}"
+        pass
 
     def _format_jump(self):
-        num_jumps = len(self.nodes)
-        if num_jumps == 0:
-            return ""
-        if len(self._original) > 0 and "j" in self._original[0]:
-            j = "j"
-        else:
-            j = "J"
-        length = len(self._original)
-        self._num_node.value = num_jumps
-        if num_jumps == 1 and (
-            length == 0 or (length > 0 and "1" not in self._original[0])
-        ):
-            num_jumps = ""
-        else:
-            num_jumps = self._num_node
-
-        return f"{num_jumps.format()}{j}"
+        pass
 
     def _can_use_last_node(self, node, start=None):
         """Determine if the previous node can be used as the start to this node
@@ -2408,94 +1666,18 @@ class ShortcutNode(ListNode):
         bool
             True if the node given can be used.
         """
-        if isinstance(node, ValueNode):
-            value = node.value
-        elif isinstance(node, ShortcutNode):
-            value = node.nodes[-1].value
-        else:
-            return False
-        if value is None:
-            return False
-        if start is None:
-            start = self.nodes[0].value
-        return math.isclose(start, value)
+        pass
 
     def _format_repeat(self, leading_node=None):
 
-        if self._can_use_last_node(leading_node):
-            first_val = ""
-            num_extra = 0
-        else:
-            first_val = self.nodes[0].format()
-            num_extra = 1
-        num_repeats = len(self.nodes) - num_extra
-        self._num_node.value = num_repeats
-        if len(self._original) >= 2 and "r" in self._original[1]:
-            r = "r"
-        else:
-            r = "R"
-        if (
-            num_repeats == 1
-            and len(self._original) >= 2
-            and "1" not in self._original[1]
-        ):
-            num_repeats = ""
-        else:
-            num_repeats = self._num_node
-        return f"{first_val}{num_repeats.format()}{r}"
+        pass
 
     def _format_multiply(self, leading_node=None):
         # Multiply doesn't usually consume other nodes
-        if leading_node is not None and len(self) == 1:
-            first_val = leading_node.nodes[-1]
-            first_val_str = ""
-        else:
-            first_val = self.nodes[0]
-            first_val_str = first_val
-        if self._original and "m" in self._original[-1]:
-            m = "m"
-        else:
-            m = "M"
-        self._num_node.value = self.nodes[-1].value / first_val.value
-        return f"{first_val_str.format()}{self._num_node.format()}{m}"
+        pass
 
     def _format_interpolate(self, leading_node=None):
-        begin = self._begin
-        if self.type == Shortcuts.LOG_INTERPOLATE:
-            begin = 10**begin
-        if self._can_use_last_node(leading_node, begin):
-            start = ""
-            num_extra_nodes = 1
-            if hasattr(self, "_has_pseudo_start"):
-                num_extra_nodes += 1
-        else:
-            start = self.nodes[0]
-            num_extra_nodes = 2
-        end = self.nodes[-1]
-        num_interp = len(self.nodes) - num_extra_nodes
-        self._num_node.value = num_interp
-        interp = "I"
-        can_match = False
-        if len(self._original) > 0:
-            if match := re.match(r"\d*(\w+)", self._original[1]):
-                can_match = True
-                interp = match.group(1)
-        if not can_match:
-            if self._type == Shortcuts.LOG_INTERPOLATE:
-                interp = "ILOG"
-        if (
-            num_interp == 1
-            and len(self._original) >= 2
-            and "1" not in self._original[1]
-        ):
-            num_interp = ""
-        else:
-            num_interp = self._num_node
-        if len(self._original) >= 3:
-            padding = self._original[2]
-        else:
-            padding = PaddingNode(" ")
-        return f"{start.format()}{num_interp.format()}{interp}{padding.format()}{end.format()}"
+        pass
 
 
 class ClassifierNode(SyntaxNodeBase):
@@ -2526,12 +1708,11 @@ class ClassifierNode(SyntaxNodeBase):
         ValueNode
             the prefix
         """
-        return self._prefix
+        pass
 
     @prefix.setter
     def prefix(self, pref):
-        self.append(pref)
-        self._prefix = pref
+        pass
 
     @property
     def number(self):
@@ -2542,12 +1723,11 @@ class ClassifierNode(SyntaxNodeBase):
         ValueNode
             the number holder for this classifier.
         """
-        return self._number
+        pass
 
     @number.setter
     def number(self, number):
-        self.append(number)
-        self._number = number
+        pass
 
     @property
     def particles(self):
@@ -2558,12 +1738,11 @@ class ClassifierNode(SyntaxNodeBase):
         ParticleNode
             the particles used.
         """
-        return self._particles
+        pass
 
     @particles.setter
     def particles(self, part):
-        self.append(part)
-        self._particles = part
+        pass
 
     @property
     def modifier(self):
@@ -2577,12 +1756,11 @@ class ClassifierNode(SyntaxNodeBase):
         ValueNode
             the modifier
         """
-        return self._modifier
+        pass
 
     @modifier.setter
     def modifier(self, mod):
-        self.append(mod)
-        self._modifier = mod
+        pass
 
     @property
     def padding(self):
@@ -2596,26 +1774,14 @@ class ClassifierNode(SyntaxNodeBase):
         PaddingNode
             the padding after the classifier.
         """
-        return self._padding
+        pass
 
     @padding.setter
     def padding(self, val):
-        self.append(val)
-        self._padding = val
+        pass
 
     def format(self):
-        if self.modifier:
-            ret = self.modifier.format()
-        else:
-            ret = ""
-        ret += self.prefix.format()
-        if self.number:
-            ret += self.number.format()
-        if self.particles:
-            ret += self.particles.format()
-        if self.padding:
-            ret += self.padding.format()
-        return ret
+        pass
 
     def __str__(self):
         return self.format()
@@ -2628,22 +1794,11 @@ class ClassifierNode(SyntaxNodeBase):
         )
 
     def _pretty_str(self):
-        return f"""<Classifier: {{ 
-    mod: {self.modifier}, 
-    prefix: {self.prefix}, 
-    number: {self.number}, 
-    particles: {self.particles},
-    padding: {self.padding} 
-  }}
->
-"""
+        pass
 
     @property
     def comments(self):
-        if self.padding is not None:
-            yield from self.padding.comments
-        else:
-            yield from []
+        pass
 
     def get_trailing_comment(self):
         if self.padding:
@@ -2729,16 +1884,7 @@ class ParametersNode(SyntaxNodeBase):
         return str(self)
 
     def _pretty_str(self):
-        INDENT = 2
-        ret = f"<Node: {self.name}: {{\n"
-        for key, val in self.nodes.items():
-            child_strs = val._pretty_str().split("\n")
-            ret += " " * INDENT + f"{key}: {child_strs[0]}\n"
-            ret += "\n".join([" " * 2 * INDENT + s for s in child_strs[1:-1]])
-            ret += " " * 2 * INDENT + child_strs[-1] + ",\n"
-        ret += " " * INDENT + "}\n"
-        ret += ">"
-        return ret
+        pass
 
     def __getitem__(self, key):
         return self.nodes[key.lower()]
@@ -2747,10 +1893,7 @@ class ParametersNode(SyntaxNodeBase):
         return key.lower() in self.nodes
 
     def format(self):
-        ret = ""
-        for node in self.nodes.values():
-            ret += node.format()
-        return ret
+        pass
 
     def get_trailing_comment(self):
         for node in reversed(self.nodes.values()):
@@ -2766,9 +1909,7 @@ class ParametersNode(SyntaxNodeBase):
 
     @property
     def comments(self):
-        for node in self.nodes.values():
-            if isinstance(node, SyntaxNodeBase):
-                yield from node.comments
+        pass
 
     def flatten(self):
         ret = []
